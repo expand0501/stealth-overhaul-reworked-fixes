@@ -1,21 +1,42 @@
-# Stealth Overhaul Reworked Fixes
+# Stealth Overhaul Reworked 5.40 Fixed (folder: stealth-overhaul-reworked-fixes)
 
-Goal: one or two sentences on what the mod does for the player and why.
+Goal: the complete third-party mod Stealth Overhaul Reworked 5.40 (MIT licence) with fixes, shipped standalone (since 0.2.0; 0.1.0 was a patch, never shipped). Review with the evidence and the
+state of every finding: workspace root `docs\reviews\2026-12-17-stealth-overhaul-reworked.md`.
 
 ## Decisions
 
-- Every value and switch: **MCM** (player setting, default) or **fixed** (script constant or ltx: say which).
-- Rules that depend on MCM switches: state them for every switch state; Expand's yes before coding (date it).
+- Ships every game file of 5.40 (from the installed `Stealth_Overhaul_Reworked-0.5.40`, same as the archive), converted to CRLF; the original readme as `src\README_original_5.40.md`. Left out: the promo PNG under `textures\` and `MODDB_DESCRIPTION.md`.
+- Five scripts and the three `ui_st_stealth.xml` files carry the review fixes: the main changes sit inside local
+  functions (`evaluate_visible`, `investigate`), so a runtime patch can't reach them. The first commit holds the
+  unmodified 5.40 files: `git diff fb60623 -- src/gamedata` shows every change.
+- **Only for 5.40.** When the original mod is updated, compare its new files with the first commit and redo the edits.
+- NVG strength (**MCM** of the original, 0-3, default 1): 0 = off, below 1 counts as 1 (**fixed**), above 1 = owners
+  see better at night. At 1 owners see no better than others.
+- Corpse concealing (**MCM** of the original, default on): only stops NPC reactions; the texts now say so. No real
+  hiding: it would need a new mechanism and a key press.
+- Noise and monster-alarm stamps pass no object id, so NPCs look at the place of the noise (AlifeTactics and the
+  mod's own danger scheme alike).
+- "Hostile-only footsteps" removed from MCM: it did nothing; only hostile NPCs react, as before.
 
 ## Dependencies and conflicts
 
-- Required base GAMMA mods (if any), optional integrations detected at runtime, mods to disable.
+- Replaces Stealth Overhaul Reworked 5.40 (and the old live-link patch): disable those. Otherwise the original's requirements and load order.
+- MCM `logging` and `log_stats` default off (release rule); in the original they were on.
 
 ## Related installed mods
 
-- 3-8 installed mods that ship, patch or hook the same files and functions (mod name: what it touches). Fill in while
-  working on the mod; check entries with `tools\gamma-index.ps1 -Find` before relying on them; remove gone mods.
+- Stealth_Overhaul_Reworked-0.5.40: the patched mod.
+- AlifeTactics-1.2.1: `at_danger.script` replaces `xr_danger.set_script_danger` and reads the stamps.
+- Arena Reforged 1.3.8: wraps `set_script_danger`, passes all arguments on.
+- Atmospherics 2.69 RC8.2: ships `visual_memory_manager.script`, must lose to this mod.
+
+## Tests
+
+- `tests\unit\fixes_test.lua` (`tools\lua-test.ps1`).
 
 ## Open items
 
-- 
+- Not tested in game.
+- Review findings 3-7 and 11-13 and the low ones are not fixed.
+- Publishing: full copy of another author's mod (MIT), no GitHub repository yet (ask Expand). `src\` files are MIT (their
+  licence file ships with them); `LICENSE` covers only Expand's own work.

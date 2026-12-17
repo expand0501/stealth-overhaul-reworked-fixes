@@ -1,0 +1,586 @@
+# Stealth_Overhaul_Reworked_v5.40
+
+Complete stealth overhaul for **STALKER Anomaly** (GAMMA-compatible).
+Based on the classic addon **«Stealth 2.0.1»** (by xcvb), extended with a full package of new stealth mechanics: view range and fog, footstep noise, a new stealth HUD, silent takedowns and a redesigned detection formula.
+
+## Features
+
+### Core (from Stealth 2.0.1)
+- Reworked NPC vision: luminosity, distance, movement velocity, carried weight, outfit/camouflage, crouching and stance all affect how well NPCs see you. The player's own factors (stance, weight, outfit, gunshots) only apply when the player is the target, so NPC-vs-NPC perception is untouched.
+- Per-NPC detection meter (shown by the stealth HUD below) and a debug readout for the NPC under the crosshair (`debugx`).
+- Weight-based stealth: the heavier you are, the easier you are to see.
+- Camouflage values (`npc_blindness_koeff`) per outfit.
+- Full MCM integration with per-option tuning.
+
+### New mechanics (this package)
+- **View range, fog and experience** (`visual_memory_manager.script`)
+  - Ordinary NPCs cannot spot you beyond `view_range` (default 80 m; detection fades out between 68 and 80 m).
+  - **Snipers on their post** (`camper` scheme with `sniper = true`) and NPCs carrying a **scoped weapon** (`long_sight_scoped`) keep the full 160 m. Snipers on post also detect 1.3x faster.
+  - NPCs already engaged with you (fighting you, alarmed by a squadmate, or who saw you in the last minute) are not limited.
+  - **Fog** follows the live weather's `fog_distance`: `1 − fog_vision × (d / fog_distance)^1.5`. In thick fog (150 m) a target keeps 86% at 40 m, 61% at 80 m and 28% at 120 m; on a clear day almost nothing changes. No effect underground.
+  - **Rank** (`rank_perception`): novice 0.85x, trainee 0.9x, experienced 0.95x, professional 1.0x, veteran 1.05x, expert 1.1x, master 1.15x, legend 1.2x.
+  - Fog and rank apply to every stalker observer, so NPCs also lose each other in fog.
+- **Footstep noise system** (`stealth_noise.script`)
+  - Realistic noise radius: crouch **3 m**, walk **10 m**, run **20 m**, sprint **30 m**.
+  - Noise scales with total weight, outfit `noise_k` stat, breathing (wounded / low stamina / bleeding), and is reduced by rain.
+  - Artifacts alter your noise signature (e.g. `af_gravi` ×1.2, `af_fireball` ×1.3, `af_compass` ×0.75).
+  - NPCs investigate noise (threat_danger logic / danger system) — subtle sounds make them curious, loud ones alert them.
+  - By default **only hostile factions** investigate your noise, raise alarms and appear on the HUD — neutral and friendly NPCs ignore footsteps, item drops and gunshot noise unless attacked and made hostile.
+  - Dropping items makes noise (10 m) when they actually land on the ground.
+  - With AlifeTactics installed (`noise_handoff`, default ON), hostile footstep alerts are left to AT and the noise meter shows AT's own radius (5 m per step, sprint ×1.6, crouched movement silent, surface and rain factors).
+- **Squad alarm propagation** (`visual_memory_manager.script`)
+  - When an NPC spots you, nearby squad members (within 200 m, MCM `squad_alert_range`) get an alarm boost (×1.6 detection, MCM `squad_alert_dur`).
+  - Monsters that see you alarm nearby stalkers (MCM `monster_alarm_radius`, default 150 m; MCM `monster_alarm_dur`). Both radii/durations are configurable live — set to 0 to disable.
+- **NPC muzzle flashes** (ported from *NPC's can't see through foliage 1.8.2*)
+  - NPCs that fire a non-silenced weapon become highly visible for 0.2 s (×7 detection) — you can spot shooters in the dark.
+- **Terrain-dependent camouflage** (ported from *NPC's can't see through foliage 1.8.2*)
+  - Ghillie outfits only grant their camo bonus on natural terrain (earth, dirt, grass, bush), tracked via the `actor_on_footstep` callback.
+- **Dynamic campfire lighting** (`visual_memory_manager.script`, ported from *NPC's can't see through foliage 1.8.2*)
+  - NPCs/monsters standing within 7 m of a burning campfire get +0.4 luminosity — targets near fires are easier to spot (no longer a static constant).
+- **Stealth HUD** (`stealth_hud.script`, fed by the detection model in `stealth_ui.script`)
+  - **Threat indicators:** an arc on a ring around the crosshair for every hostile NPC or monster that is noticing you, pointing towards them. The arc fills from its centre outwards as their detection rises — white (noticing) → amber (searching: alarm, investigating a noise) → red (they see you / fight you, with a pulse when it happens). Up to 8 at once, most urgent first; closer threats draw stronger.
+  - **Stealth panel:** status line (HIDDEN / SUSPICIOUS / SEARCHING / COMPROMISED, with hysteresis so it never flickers), a segmented **visibility** meter (how lit you are; amber while your torch is on) and a segmented **noise** meter that pulses with every footstep.
+  - **Hearing marker:** a small marker under the noise meter sits at the distance of the nearest hostile. When your noise reaches it, that NPC hears you (meter turns amber; red when you are close enough for a high alert) — the same thresholds the noise system uses.
+  - Detection is not persistent: it calms down along a smooth exponential curve (roughly halved every 2.5 s after losing sight). Companions and friendly squads never appear.
+  - MCM: panel on/off (`icon`), indicators on/off (`hud_indicators`), size (`hud_scale`), opacity (`hud_opacity`), threat indicator size and opacity on their own (`hud_ind_scale`, `hud_ind_opacity`), worn or clean textures (`hud_worn`), auto-hide when calm (`hud_autohide`), position (`icon_x` / `icon_y`). The noise meter can be hidden (`noise_bar`) or toggled in-game with `noise_bar_key` (default F8).
+  - Correct proportions on 4:3, 16:9 and 21:9 (sizes are aspect-corrected at runtime).
+- **NPC NVG system** (`stealth_nvg.script`, ported from *Stealth 2.31*)
+  - Higher-rank stalkers may own NVGs (experienced/professional 20%, veteran/expert 50%, master 85%, legend 100%) — at night they show a **visible red dot** at the eye and **turn off their headlamp**.
+  - NPCs that own NVGs see better at night (`nvg_val` multiplier); toggle with `npc_nvg`, disable entirely with `nvg_val = 0`.
+- **Night vision & light interactions**
+  - NPC night adaptation: in dark zones, NPCs coming from bright areas take a moment to adjust (×0.6 detection).
+  - Your own flashlight pointed at an NPC's back massively blinds them (×0.55, marks them as suspicious).
+- **Scent system** — mutated animals track you by blood: the more you bleed, the farther they smell you (up to ~60 m).
+- **Community perception** — factions perceive you differently: Military 1.3, Mercenaries / Monolith / Sin 1.2, Duty / Freedom 1.1, loners 1.0, Bandits 0.95, Renegades 0.9, Ecologists 0.85.
+- **Silent takedowns** (`stealth_takedown.script`)
+  - Crouch, knife equipped, sneak behind an NPC who hasn't noticed you → the next knife swing is a silent kill.
+  - Kills fire the same callbacks as *Stealth Kill Detection Fix* (`npc_on_death_callback` with the weapon as killer so NPCs don't aggro, plus `npc_on_silent_kill_callback` and the `silent_kills` statistic) — quests, loot and stats see your silent kills. Safe `pcall` guards make this a no-op if the fix isn't installed.
+  - Hide corpses: crouch and look at a dead body for 1.5 s to remove it from the world (no alarm, no detection). Hidden corpses survive save/load — they are re-hidden and keep suppressing danger reactions after a reload.
+- **Whole-camp weapon warnings** (`stealth_meet.script`, MCM `squad_weapon_warn`)
+  - In vanilla only squad leaders tell you to put your weapon away. With this option every neutral NPC near you does, with one voice per campfire, and up close they keep aiming at you instead of turning away. Turn it off for the vanilla behaviour.
+- **Compatibility check** (`stealth_compat.script`)
+  - A few seconds after a save loads, it checks that every script and text of the mod is its own and that the original Stealth Overhaul is not active. Problems are shown on screen with the fix and logged.
+- **Danger system refinement** (`xr_danger.script`)
+  - Dangers caused by the player persist longer and are never ignored by distance.
+  - Hidden corpses no longer trigger danger events.
+
+## Requirements
+
+- STALKER Anomaly 1.5.2 or 1.5.3 (works with GAMMA)
+- **[Modded Exes](https://github.com/themrdemonized/xray-monolith)** (required: the `mod_*.ltx` DLTX patches and the `game_object_on_net_spawn/destroy` callbacks need them)
+- **[MCM](https://www.moddb.com/mods/stalker-anomaly/addons/mod-configuration-menu)** (optional but recommended — without it the defaults in `stealth_mcm.script` are used)
+- Optional, detected automatically: **AlifeTactics 1.3.0** and **xlibs 1.10.1** (see [Compatibility](#compatibility))
+
+## Installation
+
+1. Copy the `gamedata` folder into your Anomaly root directory (overwrite when asked).
+2. If you use GAMMA/MO2: install the archive as a normal mod or place `gamedata` manually.
+   **Disable the original "Stealth Overhaul - xcvb" (Stealth 2.0.1) in MO2**: this mod replaces it, and GAMMA ships it enabled. Its light gem would draw on top of the new HUD, and its full copies of `m_stalker.ltx`, `m_stalker_zombied.ltx` and `xr_danger.ltx` are superseded by this mod's DLTX patches.
+3. Check the [incompatible mods and load order](#incompatible-mods-and-load-order) below. In MO2's mod list, the mod **lower** in the list has the **higher** priority and wins; Stealth Overhaul Reworked must win over every mod listed there.
+4. Launch the game — the mod is configured by default with all new mechanics **enabled**.
+
+> A few seconds after loading a save, the mod checks its own files. If another mod replaces one of its scripts or texts, or the original Stealth Overhaul is still active, a message on screen names the problem and how to fix it (also written to `stealth_overhaul.log`). No message means everything is in place.
+
+## Configuration (MCM)
+
+`Options → Mod Configuration Menu → Stealth`
+
+| Option | Default | Description |
+|---|---|---|
+| `memory` | 1.0 | How fast NPCs forget you after losing sight |
+| `luminocity` | 1.0 | Overall effect of light/darkness on detection |
+| `distance` | 1.0 | Effect of distance on detection |
+| `velocity` | 1.0 | Effect of movement speed on detection |
+| `weight` | 1.0 | Effect of carried weight on detection |
+| `crouch` | 0.4 | Detection multiplier while crouched |
+| `low_crouch` | 0.25 | Detection multiplier while crouched + slow movement |
+| `view_range` | 80 | Metres: beyond this only snipers on post and scoped weapons can spot you (0 = off) |
+| `long_sight_scoped` | ON | NPCs carrying a scoped weapon see as far as snipers |
+| `fog_vision` | 1.0 | Strength of weather fog on NPC vision, following the live fog distance (0 = off) |
+| `rank_perception` | ON | Experienced NPCs notice you sooner (novice 0.85x … legend 1.2x) |
+| `icon` | ON | Show the stealth panel (status, visibility and noise meters) |
+| `hud_indicators` | ON | Directional threat indicators around the crosshair |
+| `hud_scale` | 1.0 | HUD size (0.6–1.6) |
+| `hud_opacity` | 0.9 | HUD opacity (0.3–1) |
+| `hud_ind_scale` | 0.8 | Threat indicator size, on top of `hud_scale` (0.5–1.5); smaller also brings them closer to the crosshair |
+| `hud_ind_opacity` | 0.7 | Threat indicator opacity, on top of `hud_opacity` (0.2–1) |
+| `hud_worn` | ON | Worn, scratched HUD textures; off for clean shapes |
+| `hud_autohide` | OFF | Fade the panel out while you are hidden and no hostile is within 60 m |
+| `icon_x` | 840 | Panel X position (left edge, 0–1000) |
+| `icon_y` | 650 | Panel Y position (top edge, 0–768) |
+| `nvg_val` | 1.0 | Night-vision multiplier for NPCs that own NVGs (0 disables the NVG system, 0–3) |
+| `npc_flash` | OFF | NPCs that see another NPC's active flashlight from afar get a brief vision boost. Adds immersion; off by default due to potential FPS impact on dense maps |
+| `michiko_patch` | OFF | Alternative (harsher) night-time luminosity curve |
+| `debugx` | OFF | Debug printing for the target NPC under your crosshair |
+| `logging` | OFF | Write the dedicated log file (`logs/stealth_overhaul.log`) |
+| `log_stats` | OFF | Periodic STATS telemetry block in the log (see *Diagnostic log* below) |
+| `log_stats_interval` | 60 | Seconds between two STATS blocks (30–600) |
+| `noise` | ON | Enable the footstep noise system |
+| `noise_bar` | ON | Show the blue noise-level bar under the HUD icon (hide it without disabling the noise system) |
+| `noise_bar_key` | F8 | Hotkey to toggle the noise bar in-game (0 = unbound, set in MCM) |
+| `noise_scale` | 1.0 | Global noise radius multiplier (0.5–3) |
+| `noise_handoff` | ON | Delegate hostile footstep alerts to AlifeTactics when installed (no double alerting); the noise meter then shows AT's radius |
+| `noise_hostile_only` | ON | Only NPCs whose faction is hostile to you react to your footsteps (neutrals/friends ignore them — no more alert spam when walking near neutrals) |
+| `scent` | ON | Mutants smell your blood |
+| `glare` | ON | Flashlight blindness / backlight glare |
+| `adaptation` | ON | NPC eyes adapt between light and dark zones |
+| `community` | ON | Faction-specific perception |
+| `npc_nvg` | ON | NPCs with active NVGs see better at night |
+| `takedown` | ON | Enable silent knife takedowns |
+| `hide_corpse` | ON | Enable corpse hiding (crouch + stare 1.5 s) |
+| `squad_weapon_warn` | ON | Every neutral squad member near you tells you to put your weapon away, not only the leader (vanilla). One voice per campfire, whatever their squad; up close they keep aiming at you instead of turning away |
+| `monster_alarm_radius` | 150 m | Radius: monsters that spot you alarm nearby stalkers (0 = disabled, 0–300) |
+| `monster_alarm_dur` | 4 s | Duration of the monster alarm boost (0–10 s) |
+| `squad_alert_range` | 200 m | Radius: squadmates of a spotting NPC get an alert boost (0 = disabled, 0–500) |
+| `squad_alert_dur` | 3 s | Duration of the squad alert boost (0–10 s) |
+| `at_disclosure_gate` | ON | When AlifeTactics is installed: squadmates only learn your position after an attack if they see you or are already fighting you (no "magic" squad-wide reveal) |
+
+## Files
+
+```
+gamedata/scripts/
+├── stealth_log.script           Dedicated log file (logs/stealth_overhaul.log)
+├── stealth_noise.script          Noise system, NPC registry, suspicion, squad/monster alerts
+├── stealth_ui.script             Detection model for the HUD (stalker + monster threats, status), monster alert
+├── stealth_hud.script            HUD: threat indicators + stealth panel
+├── stealth_takedown.script       Silent kills, corpse hiding
+├── stealth_meet.script           Optional: whole neutral squads react to a drawn weapon (wraps xr_meet.init_meet)
+├── stealth_nvg.script            NPC NVG system (rank-gated, eye dot particle, headlamp off)
+├── stealth_compat.script         Load-time check: replaced scripts/texts, original addon still active
+├── camp_lum.script               Safety stub: keeps older visual_memory_manager copies (Atmospherics, Stealth Crash Fix) from crashing
+├── visual_memory_manager.script  Core detection formula (overrides Stealth 2.0.1), campfire lighting
+├── trans_outfit.script           Empty stub for `timer_trans` (bind_stalker compatibility)
+├── xr_danger.script              Danger system, actor-related dangers
+├── xr_combat_ignore.script       Peaceful NPC protection, early distance optimization
+├── stealth_util.script           Shared helpers (safe alive check, hostility/ally checks)
+└── stealth_mcm.script            MCM options
+
+gamedata/configs/
+├── ai_tweaks/mod_xr_danger_stealth.ltx          DLTX patch for danger inertion/ignore values
+├── mod_system_stalker_stealth.ltx               DLTX system patch for stalker vision parameters
+├── mod_system_stalker_zombied_stealth.ltx       DLTX system patch for zombied vision parameters
+├── ui/ui_stealth_hud.xml                        HUD element templates (sizes/positions set by script)
+└── text/eng+rus+spa/ui_st_stealth.xml           Localized strings
+
+gamedata/particles/stealth_nvg/
+├── nvg_dot_green.pe   NVG eye dot — allies (green)
+├── nvg_dot_yellow.pe  NVG eye dot — neutrals (yellow)
+└── nvg_dot_red.pe     NVG eye dot — enemies (red)
+gamedata/textures/ui/stealth_hud/               HUD textures (threat arc atlas, panel, meters, icons)
+```
+
+## Compatibility
+
+### Incompatible mods and load order
+
+The mod checks this at load time and warns you on screen (see Installation), but it is better to set it up first.
+
+**Disable these:**
+
+| Mod | Why |
+|---|---|
+| **Stealth Overhaul – xcvb** (Stealth 2.0.1 / 2.31; GAMMA's *45- Stealth Overhaul - xcvb*, enabled by default) | This mod replaces it. Its light gem draws on top of the new HUD and its scripts fight this mod's. |
+| **G.A.M.M.A. Stealth Crash Fix** | A fix for the original addon's `visual_memory_manager.script`, not needed here: it would replace this mod's vision. |
+| **RE:DONE Combat AI v3.0** and any other mod that **requires "Stealth 2.31"** | Built on the old Stealth: replaces `visual_memory_manager`, `stealth_mcm`, `stealth_nvg`, `xr_danger`, `xr_combat_ignore` and the `ui_st_stealth.xml` texts. |
+
+**Keep these, but below them in the MO2 list (Stealth Overhaul Reworked must have the higher priority):**
+
+| Mod | Shared file | If it wins |
+|---|---|---|
+| *290- Atmospherics Shaders Weathers and Reshade* (Hippobot, GAMMA) | `visual_memory_manager.script` | This mod's whole vision system is replaced by an old one. Before v5.37, with the original addon disabled, loading a save crashed with `visual_memory_manager.script:54: attempt to index global 'camp_lum' (a nil value)`. |
+| *NPC's can't see through foliage 1.8.2 DLTX* | `visual_memory_manager.script` | Same. The foliage blocking itself works through DLTX configs and keeps working. |
+| *G.A.M.M.A. AI Rework* | `xr_danger.script` | Hidden corpses, noise investigations and AT integration stop working. |
+| *Anti-Lag for GAMMA* | `xr_combat_ignore.script` | Peaceful-NPC protection is lost (its optimization is already built in here). |
+| Translation packs: *228- Russian Localization*, *287- G.A.M.M.A. Massive Text Overhaul*, *343- G.A.M.M.A. Traducción Española* | `ui_st_stealth.xml` | The newer MCM options show raw names (`ui_mcm_stealth_...`). |
+
+Compatible with the GAMMA Alife pack (updated for **AlifeTactics 1.3.0** and **xlibs 1.10.1**). Note that this mod overrides four vanilla scripts (`xr_danger`, `xr_combat_ignore`, `visual_memory_manager`, `trans_outfit`); other mods shipping those files conflict in MO2 (see the tables above).
+
+- **xlibs 1.10.1** — the squad disclosure gate wraps `xcombat.show_enemy` (xlibs 1.10+) and, on older xlibs, `xcombat.disclose_enemy`. Takedowns also use `xcreature.is_companion` / `xcreature.is_unscriptable` when xlibs is present.
+- **AlifeTactics 1.3.0** — AT replaces `xr_danger`'s functions at runtime, so with AT the danger scheme is AT's; this mod's footstep/monster/item-drop investigations stamp AT's graded dangers (`faint` = standing look, `solid` = walk over and investigate) instead of forcing `state_mgr` states, and `mod_xr_danger_stealth.ltx` uses the same danger-row mapping as AT's `mod_xr_danger_at.ltx`. `is_enemy()` runs `on_enemy_eval` before the actor's night/rain range limit, so AT's sound-memory window keeps working. AT 1.3.0 no longer ships `at_disclosure`; the gate below is kept for xlibs callers.
+- **AlifePlus 1.8.9** — no interaction (NPC lifecycle management; this mod's ID-based registry and periodic 15 s memory purge tolerate its spawn/despawn churn).
+- **AlifeBalance 1.1.5** — no interaction (smart/squad balance only).
+- **AlifeGuard 1.4.0** — no interaction (NPC guarding/sanitizer).
+- **AlifeTactics, details:**
+  - **Hidden corpses** never trigger danger, even under AT: the suppression lives in a global `npc_on_eval_danger` subscriber (`stealth_takedown.script`) that fires under vanilla, this mod's, or AT's danger evaluator.
+  - **Footstep noise**: when AT's movement-noise is enabled (MCM `noise_handoff`, default ON), stalker footstep alerting is delegated to AT (`at_sound.script`), avoiding duplicate stamping; this mod keeps its HUD noise bar (showing AT's footstep radius), item-drop noise and monster alarms.
+  - **Squad disclosure gate** (`stealth_noise.script`, MCM `at_disclosure_gate`, default ON): actor disclosures through xlibs only go through when the NPC can actually see the actor or is already fighting him. NPC-vs-NPC disclosures pass through untouched.
+  - AT's knife-miss alert and this mod's takedown coexist: a takedown kills the target, so AT finds no living target to alert.
+- **Anti-Lag for GAMMA v0.37+** — fully integrated & enhanced:
+  - Both mods include `xr_combat_ignore.script`. This mod integrates Anti-Lag's early distance exit optimization directly into its own logic, eliminating expensive callbacks and memory calls on distant targets while retaining full peaceful NPC protection (`is_peaceful_npc`) and safety nil checks.
+  - In Mod Organizer 2, place **Stealth Overhaul Reworked** below (higher priority than) **Anti-Lag for GAMMA** so this enhanced script takes effect.
+
+## Diagnostic log (`appdata/logs/stealth_overhaul.log`)
+
+Every line carries the real date/time, the seconds since the session started and the in-game time:
+
+```
+[2026-12-08 22:33:44] + 585.3 [g 16:31] [VISION  ] Player spotted by Vityukha Major (ID 38152, bandit, novice) at 42.2 m after 0.2 s of rising meter | light 12.31, velocity 3.19, dist 0.76, ..., rank novice 0.85, fog 0.98, ..., sight in range, memory 0.0, marked no, rate 1.65 | step 7.70/threshold 20
+```
+
+In a "Player spotted" line, `sight` is the view-range rule that applied (`in range`, `normal`, `sniper`, `scope` or `engaged`), `rank` and `fog` are those multipliers, `marked yes (hit unseen)` means the NPC was hit by you unseen (it then finds you at once, hence steps around 100000), and `rate` is the frame-rate correction.
+
+- **Session header:** mod, Anomaly, Modded Exes build, MCM, xlibs and AlifeTactics versions; level, renderer, weather, outfit; every MCM option value.
+- **Events:** compatibility check result, first sighting of the player (with every detection factor and how long the meter rose), squad/monster alarms, unseen hits, takedowns (and **why a swing was refused**: `sees_actor`, `in_combat`, `facing_actor`, `bad_aim`, `protected`, `not_crouched`...), hidden corpses, eye state changes, MCM changes.
+- **STATS block** (every `log_stats_interval` s): FPS (average, worst second, longest frame), player state (time crouched/moving/sprinting, average light, noise radius), vision-hook telemetry (calls per second, sampled cost in µs, `time_delta` and `time_delta/time_quant`, average/max step, detection-meter peak) and every event counter.
+- **Session end:** totals for the whole session when the actor is destroyed (quit, load, level change).
+- **Errors:** a Lua error in a stealth callback is written with its traceback (also mirrored to the engine log) and no longer breaks the callback chain.
+- The file is moved to `stealth_overhaul.old.log` when it grows past 4 MB. With `debugx` on, per-NPC footstep alerts, script-danger stamps and NVG rolls are also logged.
+
+When reporting a problem, attach `stealth_overhaul.log` together with the engine log (`xray_<user>.log`).
+
+## Balance tuning tips
+
+- **Too hard to sneak?** Lower `noise_scale`, disable `npc_nvg` / `adaptation` / `community`, or raise `crouch` values in MCM.
+- **Too easy?** Set `noise_scale` to 1.5–2 and lower `crouch` to 0.3/0.15.
+- Outfit noise stats are read from the `noise_k` line in the outfit section (add it to any outfit to make it quieter/louder).
+
+## Changelog
+
+### 2026-12-09 — v5.40: danger crash fix
+
+- **Fixed a crash to desktop: `xr_danger.script:319: attempt to compare boolean with number` in `eval_danger`.**
+  - Cause: AlifeTactics replaces `xr_danger.get_danger_time` with its own version, which returns the engine's danger time as is. The engine can give `false` there, and this mod compared the value with a number. Every version since v5.19 could crash this way with AlifeTactics.
+  - The danger time is now always read through one helper that converts it to a number, whichever mod installed `get_danger_time`, and the stored inertia is converted the same way.
+- **Same kind of crash prevented elsewhere** (review of every script):
+  - MCM values are now converted to the type of their default. A stored value of the wrong type (an option that changed type between versions, a hand-edited `axr_options.ltx`) can no longer reach a comparison such as the NVG check.
+  - The danger timers and stages kept in the NPC's danger storage, which AlifeTactics' danger action shares, are converted to numbers before every comparison.
+
+### 2026-12-09 — v5.39: base guards fight mutants again, subtler threat indicators
+
+- **Fixed: the guards of the scientists' bunker on Jupiter, near Yanov, let mutants attack and kill them.** Reported by players using this mod with AlifeTactics and xlibs.
+  - Cause: v5.19 turned on the "no-assault" safe zones of `xr_combat_ignore.script` (Skadovsk, the Jupiter bunker and Yanov). Vanilla Anomaly and the original Stealth ship them turned off.
+  - Once a guard inside the bunker zone noticed one hostile stalker, its squad was marked "in a safe zone" with no expiry. From then on AlifeTactics' and this mod's danger checks ignored every danger for those guards, mutant attacks included.
+  - The safe zones are off again, as in vanilla. Combat in and around those bases now works exactly as in vanilla GAMMA.
+- **Threat indicators have their own size and opacity** (MCM `hud_ind_scale`, default 0.8, and `hud_ind_opacity`, default 0.7), suggested by a player. Both apply on top of the HUD size and opacity, so the stealth panel is unchanged. At the defaults the arcs are 20% smaller, sit closer to the crosshair and are 30% more transparent.
+- **Worn look** (MCM `hud_worn`, default ON): the arcs, the panel background and the meter segments use worn textures with uneven grain, small chipped nicks and fine scratches. Turn it off for the clean shapes. The red flash when an NPC spots you stays clean so it remains readable.
+
+### 2026-12-08 — v5.38: the log explains instant detections
+
+- **New `marked` field in the log's "Player spotted" line.** It says `yes (hit unseen)` when the NPC was hit by the player without seeing them. That adds 50000 to the step so the NPC finds the player at once, which is why such lines show steps like 100048 against a threshold of 20. Before, nothing in the line explained the huge value.
+
+### 2026-12-08 — v5.37: no more `camp_lum` crash with a wrong load order
+
+- **Fixed a crash on loading a save:**
+  `visual_memory_manager.script:54: attempt to index global 'camp_lum' (a nil value)`.
+  - Several mods still ship the original addon's `visual_memory_manager.script`, which reads `camp_lum.luminocity_inc` on every vision check. GAMMA's *290- Atmospherics Shaders Weathers and Reshade* is one, *G.A.M.M.A. Stealth Crash Fix* another.
+  - `camp_lum.script` only existed in the original Stealth Overhaul. When a player disabled that addon, as the installation steps say, while Atmospherics kept a higher MO2 priority than this mod, the old copy ran and crashed.
+- **New `camp_lum.script` safety stub** (`luminocity_inc = 0`). The old copy no longer crashes, and the compatibility check then tells the player on screen that `visual_memory_manager.script` is replaced and how to fix the load order. Reproduced with Atmospherics' own script: it crashes without the stub and returns a normal value with it.
+- **The original addon is now detected** by `light_gem_mcm.script`, or by a `camp_lum` that lacks this mod's marker.
+
+### 2026-12-08 — v5.36: compatibility check
+
+- **New `stealth_compat.script`.** A few seconds after a save loads, it checks three things:
+  - that every script of the mod is really this mod's own. Each one now carries a `STEALTH_REWORKED` marker, so one that is missing it was replaced by another mod with a higher MO2 priority;
+  - that the original Stealth Overhaul (xcvb) is not active. It looks for `light_gem_mcm.script` and `camp_lum.script`, which only that addon ships;
+  - that this mod's texts are loaded, not a translation pack's older `ui_st_stealth.xml`.
+- **Each problem is shown on screen and logged.** The message names the file and the fix, in English, Spanish or Russian, falling back to English when the texts themselves are the ones replaced. When everything is in place, the log gets a single confirmation line.
+- **Removed the empty `light_gem.script` and `light_gem_mcm.script` stubs.** They only masked the old files silently; the check now tells the player instead.
+- **README:** new "Incompatible mods and load order" section. It lists the mods to disable and the mods this one must win over in MO2, found by comparing file names with every GAMMA mod.
+
+### 2026-12-08 — v5.35: fog and experience
+
+- **Fog hides you** (MCM `fog_vision`, default 1.0).
+  - What the engine already did: it shrinks a stalker's view range only by `1 / (1 + 0.25 × fog_density)`. With GAMMA's weathers the density is about 1 in every preset, so that is a constant 20%, the same on a clear day as in thick fog.
+  - What changes between presets is `fog_distance`, where the fog becomes opaque: about 150–250 m in fog, 300–500 m in rain and 600–900 m on clear days.
+  - The new multiplier is `1 − strength × (d / fog_distance)^1.5`. It is read once per second from the live, blended weather (`weather.get_value_numric`), not from the preset files.
+  - Results: in thick fog (150 m) a target keeps 86% at 40 m, 61% at 80 m and 28% at 120 m. On a clear day (700 m) it keeps 96% at 80 m. No effect underground.
+  - It applies to every stalker observer, so NPCs also lose each other in the fog.
+- **Experience affects perception** (MCM `rank_perception`, default ON).
+  - Multipliers: novice 0.85x, trainee 0.9x, experienced 0.95x, professional 1.0x, veteran 1.05x, expert 1.1x, master 1.15x, legend 1.2x. It stacks with the faction multiplier.
+- The "Player spotted" log line now includes the rank and fog factors.
+
+### 2026-12-08 — v5.34: only snipers and scopes see far
+
+Every stalker has the same 160 m view range (`eye_range` in `mod_system_stalker_stealth.ltx`), so a novice bandit could spot you from 80–120 m if you stayed in view long enough. The engine's scope range bonus only applies while an NPC aims or fires, and snipers had no advantage.
+
+- **Normal NPCs can no longer spot you beyond `view_range`** (MCM, default 80 m). Detection fades out over the last 15% of that range, so between 68 and 80 m.
+- **Long-sight NPCs keep the full range:**
+  - snipers on their post: the `camper` scheme with `sniper = true`, which is how Anomaly's smart terrains create sniper jobs;
+  - NPCs carrying a weapon with a scope, attached or built in (MCM `long_sight_scoped`, default ON).
+- **Engaged NPCs are not limited.** This covers NPCs fighting you, alarmed by a squadmate, or who saw you in the last minute. The limit is about the first sighting, not about losing track of you.
+- **Snipers on their post detect 1.3x faster.** This replaces `scheme_mult`, whose scheme names (guard, sniper, search, threat_danger, raid) are not Anomaly schemes and never matched.
+- The "Player spotted" log line now shows the sight rule that applied: `in range`, `normal`, `sniper`, `scope` or `engaged`.
+
+### 2026-12-08 — v5.33: vision and hearing review
+
+A review of hostile NPC vision (`visual_memory_manager.script`) and hearing (`stealth_noise.script`), checked against the engine source (`visual_memory_manager.cpp`, `memory_manager.cpp`) and AlifeTactics 1.3.0.
+
+- **The player's own factors no longer change how NPCs see each other.** The vision hook runs for every observer/target pair, NPC fights included, but crouch, carried weight, outfit type, outfit camo and the player's gunshots were applied to all of them.
+  - Effect of the bug: crouching made every NPC fight nearby slower to spot, heavy armour (4.5x) made NPCs spot each other 4.5x faster, and each of your gunshots lit up every NPC for every other NPC.
+  - Vanilla's formula has no player factors at all. These factors now apply only when the player is the one being looked at.
+- **Memory after losing sight counts from the last sighting.** It used `npc:memory_time()`, which the engine also moves on every sound and hit the NPC registers.
+  - Effect of the bug: an NPC that had seen you once, even minutes earlier, re-detected you instantly as soon as it heard a footstep, ignoring darkness, crouch and distance.
+  - Memory now uses the mod's own sighting time and stops after 60 s. Re-acquiring you right after losing sight in a fight is unchanged.
+- **Faction perception fixed for mercenaries and Freedom.** The table used `mercenary`, `svoboda` and `military`, which are not Anomaly community ids, so mercenaries and Freedom always got 1.0. Now `killer` gets 1.2 and `freedom` 1.1, as intended.
+- **With AlifeTactics, the noise meter shows the radius AT really uses.** With `noise_handoff` on, AT alone alerts hostiles to your footsteps, with its own model, but the HUD showed this mod's radii (walk 10 m, run 20 m, sprint 30 m, crouch 3 m).
+  - AT's model: 5 m per step, sprint x1.6, crouched movement silent, material and rain factors, its `danger_noise_mult` and the stalker hearing scale, read from AT's own config.
+  - The meter and the "they can hear you" marker showed up to 4x more than AT used. They now mirror AT's model.
+
+### 2026-12-08 — v5.32: whole-squad weapon warnings on by default
+
+- `squad_weapon_warn` is now **on by default** after in-game testing (v5.27–v5.31): every neutral NPC near you reacts to a raised weapon, one voice per campfire, and they keep aiming at you up close. Existing MCM settings are kept; turn it off in MCM for the vanilla behaviour (only squad leaders warn).
+
+### 2026-12-08 — v5.31: the weapon-warning voice follows the player
+
+- **`squad_weapon_warn` (`stealth_meet.script`)**, reported in game with v5.30: at a second campfire nobody spoke. The log showed a single voice for the whole session: the first speaker stayed "live" because the NPCs at the second fire, less than 30 m away, kept its encounter going and muted themselves.
+  - A voice now ends as soon as the player is more than 10 m from the speaker. NPCs only warn within 5 m, so the player has moved on.
+  - It covers the NPCs within 15 m of the speaker (one campfire and its neighbours), down from 30 m.
+  - Each new voice is logged with the player's distance.
+
+### 2026-12-08 — v5.30: one voice per camp, not per squad
+
+- **`squad_weapon_warn` (`stealth_meet.script`)**, reported in game: several NPCs at the same campfire still spoke at once with v5.29.
+  - Cause: the voice was shared per squad, but a camp usually holds several small squads (Rookie Village often has 2–4 at one fire). Each squad got its own voice; in vanilla each squad leader warns on his own too.
+  - The voice is now shared by distance: the first NPC to warn you speaks for every NPC within 30 m of it, whatever their squad. The encounter ends after 10 s without any warning around the speaker, or when the speaker dies or goes offline. A camp further away gets its own voice.
+  - Each new voice is logged ("Weapon warning: <name> speaks for the NPCs within 30 m"), and `squad_weapon_warn` in STATS counts them.
+
+### 2026-12-08 — v5.29: one voice per squad and encounter
+
+- **`squad_weapon_warn` (`stealth_meet.script`)**, reported in game: the 6 s speaking turn rotated, so every member ended up speaking, and the leader spoke on top of them.
+  - The first NPC of the squad to warn you, leader included, is now the squad's only voice for the whole encounter. The others keep the threat pose in silence.
+  - The encounter ends when no squad member has had the warning in force for 10 s, or when the speaker dies or goes offline.
+  - The leader's own lines are muted only while another NPC has the voice: `{=stealth_weapon_voice_muted} nil` is inserted before the weapon line of `far_snd` and `close_snd_hello`, in a copy of the condlist.
+
+### 2026-12-08 — v5.28: NPCs no longer turn away while you point a weapon at them
+
+- **Close range for `squad_weapon_warn` (`stealth_meet.script`)**, reported in game: walking up to an NPC who was aiming at you made them turn their back. Two vanilla meet rules caused it, for the squad leader too:
+  - Within 3 m with a raised weapon the close-range pose is `nil` (`{!actor_is_safemode =actor_has_weapon} nil`), so the NPC kept whatever pose and heading it had, or the plain `idle` it gets when the meet starts.
+  - Standing within ~1.2 m of an NPC for 4 s makes them step 5 m backwards ("gtfo" in `evaluator_contact`). The timer is never reset, so after an earlier close contact it fired at once.
+- While the warning applies (option on, weapon raised, not friends, not met yet), NPCs now keep the `threat_na` pose facing you within 3 m and do not step aside. `xr_meet.evaluator_contact.evaluate` is wrapped in a chain, so other mods' wrappers (GAMMA's Perk-Based Artefacts) keep working. Lower or holster your weapon and the vanilla behaviour returns.
+
+### 2026-12-08 — v5.27: whole squads react to a drawn weapon (optional)
+
+- **New MCM option `squad_weapon_warn` (off by default, `stealth_meet.script`)**:
+  - In vanilla only the squad commander (or an NPC without a squad) tells you to put your weapon away. Every default meet condlist starts with `{!is_squad_commander} nil`, so in a camp most NPCs ignore a drawn weapon.
+  - With the option on, a neutral squad member near you follows the commander's own weapon branch: threat pose and "put it away" warning at 5 m, stop at 3 m. It applies while you hold a weapon that is not lowered, to NPCs who are not friends and you have not talked to yet.
+  - Only one member per squad speaks at a time (6 s hold), so a camp does not shout in chorus.
+  - Unchanged: friends, enemies, wounded and story NPCs, `use` (members still send you to their leader) and per-section meet settings from the configs.
+  - How it works: `xr_meet.init_meet` is wrapped. The `{!is_squad_commander}` entries get one extra condition, in a copy of the condlist, because xr_logic shares parsed condlists between NPCs. With the option off the condition is always false, so behaviour is exactly vanilla; the option can be toggled mid-game.
+
+### 2026-12-08 — v5.26: threat indicators for monsters
+
+- **Hostile monsters now get threat indicators (`stealth_ui.script`)**:
+  - The vision hook already fills a detection meter for every hostile observer, monsters included, but the HUD model only listed stalkers. A dog or boar could spot the player with no arc on screen.
+  - Hostile monsters now appear like hostile stalkers: arc, colour, "compromised" status and nearest-hostile distance.
+  - The monster alarm (a monster that spots you alerts hostile stalkers within `monster_alarm_radius`) is unchanged. It reuses the same line-of-sight check, still fires once per sighting, and still works for monsters beyond the 150 m indicator range or not hostile to the player.
+
+### 2026-12-08 — v5.25: monsters no longer detect twice as fast
+
+- **Fixed the v5.24 detection-rate factor for monsters (`visual_memory_manager.script`)**:
+  - v5.24 scaled each vision step by `(time_delta/time_quant) / 2.6`. `time_quant` is a per-species setting (0.0005–0.014 s in the configs) that this mod's formula deliberately ignores.
+  - Measured in game: monsters report `time_delta/time_quant` around 91 (53–136), against 2.6 for stalkers, so they always hit the 2x cap and detected the player twice as fast as in v5.23.
+  - The step is now scaled by `time_delta / 0.13 s` only, the average stalker update interval measured in game, still clamped to 0.5–2. Stalkers behave exactly as in v5.24; every species gets the same detection speed per second at any update rate.
+
+### 2026-12-08 — v5.24: frame-rate independent detection, accurate item-drop noise
+
+Tuned from the first in-game telemetry (GAMMA, AlifeTactics 1.3.0, xlibs 1.10.1, 58 fps).
+
+- **Detection speed no longer depends on how often the engine updates an NPC's vision (`visual_memory_manager.script`)**:
+  - The engine calls the vision hook once per NPC update and adds the returned step to the NPC's meter. The update interval (`time_delta`) changes with frame rate, NPC count and distance.
+  - Measured in game: `time_delta/time_quant` 2.34 / 2.64 / 3.46 (min/avg/max). With a fixed per-call step, the same situation was detected up to ~30 % faster or slower, and more slowly at low frame rates.
+  - The step is now scaled by `(time_delta/time_quant) / 2.6`, clamped to 0.5–2, as vanilla does. At the measured average the balance is unchanged; the clamp stops a frame hitch from filling a meter in one call.
+  - The STATS line reports the average rate factor, and each "Player spotted" line reports the factor used.
+- **Dropping items only makes noise when something actually hits the ground (`stealth_noise.script`)**:
+  - `actor_on_item_drop` also fires when money or empty ammo boxes are deleted, when items go into a stash, a corpse or a trader, during new-game loadout setup, and for every item when the level unloads. Each of these alerted nearby hostiles.
+  - Drops are now checked 200 ms later: only items that still exist with no owner make noise, and items dropped together make one noise event.
+  - Drops in the first 3 s of a session and during level unload are ignored.
+
+### 2026-12-07 — v5.23: crash fix on game load
+
+- **Fixed a crash to desktop while loading a save (`stealth_log.script`)**:
+  - Every log line printed the in-game clock with `level.get_time_hours()`.
+  - The first line is written in `on_game_start`, before the level's game-time manager exists, so the engine dereferenced a null pointer.
+  - That native access violation cannot be caught by `pcall`.
+  - The clock is now read only inside an active session (after the actor's first update) and while `level.present()` is true; otherwise the line shows `--:--`.
+- **New `light_gem_mcm.script` stub**: if the original Stealth 2.0.1 (xcvb) addon is left enabled at a lower priority in MO2, its light gem no longer draws next to the new HUD. Disabling that addon is still recommended (see Installation).
+
+### 2026-12-07 — v5.22: New stealth HUD
+- **HUD rebuilt from scratch** (`stealth_hud.script`, new textures in `textures/ui/stealth_hud`): the detection eye, light gem and vertical noise bar are replaced by directional **threat indicators** around the crosshair and a compact **stealth panel** (status line, segmented visibility and noise meters, hearing marker for the nearest hostile). Everything animates with frame-rate independent smoothing.
+- **`stealth_ui.script` is now a detection model**: it publishes per-NPC threats (meter, seen, combat, searching, distance), the global status with hysteresis and the nearest hostile distance. The meter decay and the monster alarm are unchanged.
+- **MCM:** `icon_type` removed; new `hud_indicators`, `hud_scale`, `hud_opacity`, `hud_autohide`. Texts in English, Spanish and Russian.
+- `light_gem.script` is kept as an empty stub so installing over an older version cannot leave the old HUD running.
+- `stealth_noise` publishes `last_step` / `last_noise_event` (noise meter pulse). The log records HUD status changes (`hud_*` counters).
+
+### 2026-12-07 — v5.21: Diagnostic log overhaul
+- **`stealth_log.script` rewritten:** timestamps with session and in-game time; session header with versions (Modded Exes detected through `get_modded_exes_version`, like xlibs/AT), world state and every MCM option; periodic STATS telemetry (new MCM options `log_stats`, `log_stats_interval`); session summary; log rotation at 4 MB; bounded buffer if the disk fails; settings cached instead of read from MCM every frame.
+- **Vision hook telemetry:** call rate, sampled cost (`profile_timer`, 1 call in 64), `time_delta` and `time_delta/time_quant` distribution, step and meter peak. The "Player spotted" line now lists every detection factor and the time the meter took to fill.
+- **Takedown diagnostics:** the trigger (`weapon_fired` / `hud_mark`) is logged, and a refused swing logs the closest NPC in reach and the reason. A failing `kill()` is now reported instead of silently ignored.
+- **Error guard:** update, footstep, item-drop, weapon-fired and HUD-mark callbacks are wrapped; errors are logged with a traceback (first 3 per callback, then only counted).
+- **Event counters** for spotted, squad/monster alarms, footstep alerts by level, item-drop noise, unseen hits, takedowns, hidden corpses, eye states, script dangers and NVG owners.
+
+### 2026-12-06 — v5.20: Bug-fix pass & AlifeTactics 1.3.0 / xlibs 1.10.1 compatibility
+- **Takedowns (`stealth_takedown.script`):** no longer re-send `npc_on_death_callback` (the engine already fires it for `kill()`; the duplicate doubled loot/stats/task progress and passed the weapon as the killer). Companions, story/unscriptable, invulnerable and service NPCs can no longer be taken down. Fixed the victim squad id read (`squad.id` is a field; `squad:id()` raised, so "nervous squads" never triggered).
+- **Hidden corpses survive save/load for real:** `load_state` runs before level objects exist, so every entry used to be dropped. Entries are now kept and re-hidden on `actor_on_first_update` and whenever a corpse comes online.
+- **Nervous squads (`visual_memory_manager.script`):** saved as remaining time instead of `time_global()` timestamps (which restart with every game launch); squad lookup fixed (see above).
+- **Vision hook hardening:** nil `who` guard, point-blank divisions guarded, memory term clamped (no `inf`), `vision_memory` keeps sightings of other objects, expires after 60 s and is purged; unseen-hit mark only boosts detection of the actor; `actor_marked` no longer leaks as a global; footstep material nil-guard; debug mode ignores non-creature targets and shows the "Spotted" tip once per sighting.
+- **NPC muzzle flashes** enabled on Anomaly 1.5.3 (were limited to 1.5.2).
+- **NPC NVG (`stealth_nvg.script`):** the rank roll is made once per NPC and saved (offline trips no longer re-roll); the delayed roll re-resolves the server object by id instead of holding a possibly released one; stale entries pruned every 60 s.
+- **`is_peaceful_npc` (`xr_combat_ignore.script`):** campfire jobs (`job_type_id == 1`) are no longer treated as traders; the always-present `st.trade`/`no_combat_job` checks and the condlist evaluations (which can run logic effects) were removed; uses trader/mechanic job types and service section names, cached for 5 s.
+- **`is_enemy`:** the actor night/rain 100 m limit now runs after `on_enemy_eval` and never for NPCs the actor attacked (they can fight back); NPC-vs-NPC early exits unchanged. Fixed `surge_started` missing call, nil storage guards, `ignored_zone` duplicated on every load.
+- **`xr_danger`:** danger-type table no longer maps three types to the hit/sound/visual rows (enum collision); `mod_xr_danger_stealth.ltx` remapped to keep the v5.19 in-game values; corpse action no longer switches to the last squad member, stage-6 cover move and nil storage fixed.
+- **Noise (`stealth_noise.script`):** high-alert stamps re-armed at most every 2 s per NPC; AT graded stamps (see Compatibility); disclosure gate updated for xlibs 1.10 (`show_enemy`).
+- Spanish string table saved in the Windows-1252 encoding it declares (accents were garbled); MCM text for the disclosure gate updated (EN/ES/RU); ModDB hotkey corrected to F8.
+- **Checked against the vanilla 1.5.3 gamedata:** companions are exempt from `is_enemy`'s early range limits again (as in vanilla); takedowns also trigger on the knife's HUD fire states (`actor_on_hud_animation_mark`), not only `actor_on_weapon_fired`; the debug breakdown prints `time_delta/time_quant`.
+- **Performance & code:** the vision hook computes ids/types once per call and creates no closures; the duplicated `alive`/hostility helpers live in the new `stealth_util.script`.
+
+### 2026-09-02 — v5.19: Anti-Lag Compatibility & Combat Evaluation Optimization
+- **Early-Exit Combat Distance Optimization (`xr_combat_ignore.script`):** Reordered `is_enemy()` evaluation to check native distance constraints (stalker vs military in Cordon, night/rain 100 m limit vs actor, vertical > 30 m and 70 m limit vs monsters, and distant stalker vs stalker thresholds) at the very top of the function. Discarding out-of-range targets immediately skips expensive callbacks (`on_enemy_eval`), bribe checks (`xr_bribe`), memory queries, and safe-zone polygon evaluations across frames, saving CPU cycles in heavily populated scenes.
+- **Anti-Lag for GAMMA Compatibility & Fixes (`xr_combat_ignore.script`):** Integrated the performance optimizations from *Anti-Lag for GAMMA v0.37* directly while maintaining full compatibility:
+  - Preserved `is_peaceful_npc(npc)` ensuring traders, barmen, mechanics, and medics remain fully protected from false danger reactions and combat panics.
+  - Preserved `ignored_zone_list` in `on_game_load` so safe zones (Skadovsk, Yanov) correctly suppress combat.
+  - Fixed an upstream typo from Anti-Lag in the Cordon faction check (`comm == "stalker" and comm == "army"` → `comm == "stalker" and ene_comm == "army"`).
+  - Retained comprehensive nil-pointer guards on `who` in `npc_on_hit_callback`.
+- **Noise Bar Hotkey State Persistence (`light_gem.script`):** Fixed an issue where toggling off the footstep noise bar via hotkey (default F8) was forgotten upon level transitions or reloading a save game. The keybind toggle now directly updates MCM configuration (`ui_mcm.set`), persists across save games via `save_state`/`load_state`, and no longer gets reset to enabled by `actor_on_first_update` when switching maps.
+
+### 2026-08-22 — v5.18: Luabind Member Access Fix & Non-Creature Entity Hardening
+- **Luabind Member Access Fix (`stealth_takedown.script`):** Fixed engine error spam (`! [LUA] CSciptEntity [physic_object/lights_hanging_lamp]: cannot access class member Alive!`) occurring when crouching near hanging lamps, lights, or physics props. Reordered spatial corpse evaluation in `process_corpse` to check `IsStalker(npc)` (which queries `clsid()` safely on all `CGameObject` instances) before checking `alive()`, discarding non-character objects returned by `level.iterate_nearest` without triggering unexposed Luabind class member lookups.
+- **Defensive Entity Guards Across All Modules (`stealth_takedown.script`, `stealth_ui.script`, `stealth_noise.script`, `visual_memory_manager.script`):** Hardened all local `alive(obj)` helpers and vision evaluator checks with explicit `if not (IsStalker(obj) or IsMonster(obj)) then return false end` guards and closure-wrapped `pcall(function() return obj:alive() end)`, guaranteeing complete crash and warning immunity when interacting with arbitrary level entities or physics objects.
+
+### 2026-08-18 — v5.17: Hostility-Gated Detection, Peaceful NPC & Trader Alert Fixes
+- **Hostility-Gated Vision & Sound Detection (`visual_memory_manager.script`, `stealth_noise.script`, `stealth_ui.script`):** Gated all stealth vision accumulation (`get_visible_value`), footstep/movement/item noise investigation (`investigate`, `noise_at`, `alarm_nearby`), and HUD stealth eye calculation strictly to hostile enemies (`npc:relation(db.actor) == game_object.enemy`). Neutral and allied stalkers never accumulate visual stealth detection, never investigate player movement noise, and never trigger suspicion HUD states unless damaged and turned hostile.
+- **Trader & Peaceful NPC Protection (`xr_combat_ignore.script`):** Added centralized `is_peaceful_npc(npc)` helper checking engine CLSIDs (`clsid.trader`, `clsid.script_trader`), `"trader"` community, smart terrain non-combat jobs (trader, mechanic, medic, barman, guide), and logic overrides (`no_combat_job`, `combat_ignore`), permanently preserving their trading/dialogue stances when gunshots occur or the player moves near them.
+- **Gunshot Hearing Danger Refinement (`xr_danger.script`):** Refined `npc_on_hear_callback` so hearing weapon discharges (`WPN_hit`) only alerts stalkers if the shooter is an enemy (`npc:relation(who) >= 2`), eliminating false combat panics among friendly and neutral base inhabitants when shooting nearby. Direct damage hits (`npc_on_hit_callback`) still trigger immediate hostility and combat response.
+
+### 2026-08-17 — v5.16: Engine Hardening, Nil-Guard Safety & Performance Optimization
+- **Nil-Pointer Safety & CTD Prevention (`xr_combat_ignore.script` & `xr_danger.script`):** Fixed critical engine crash vectors where `npc_on_hit_callback` and `npc_on_death_callback` attempted to read `who:id()` or `who:position()` when `who` was nil (e.g. non-entity environmental damage, anomalies, fall damage, or script-inflicted deaths).
+- **Luminosity Vector Cache & CPU Optimization (`visual_memory_manager.script`):** Optimized `lights_lum()` with tick-level memoization (`time_global`), caching the weather vector query result across all NPC evaluations during the same frame. In crowded areas with dozens of NPCs, this eliminates repetitive engine weather table lookups and reduces CPU overhead.
+- **Model Bone Safety & Particle Robustness (`stealth_nvg.script`):** Added a multi-tier fallback for NPC eye particles (`"eyelid_1"` → `"bip01_head"` → position offset + 1.6m), preventing script errors on custom/HD stalker models lacking facial eyelid bones. Guaranteed particle object destruction on level transit (`actor_on_net_destroy` / `on_game_end`).
+- **Strict Rear-Arc Silent Takedown Check (`stealth_takedown.script`):** Added a rear half-plane dot-product check (`npc_dir:dotproduct(dir) > -0.2`) to ensure silent knife takedowns strictly require approaching from the victim's back or stealth flanks, preventing unintended frontal takedowns in deep darkness.
+- **RGB Color Clamping (`light_gem.script`):** Clamped all color channel values to `0..255` before integer floor conversion and passing to `GetARGB`, preventing integer overflow or invalid color masks.
+
+### 2026-08-17 — v5.15: Global DLTX System Injection & Vision Formula Hardening
+- **Global DLTX System Injection (`mod_system_stalker_*.ltx`):** Relocated creature vision DLTX patches from `gamedata/configs/creatures/` to `gamedata/configs/mod_system_stalker_stealth.ltx` and `mod_system_stalker_zombied_stealth.ltx`. This guarantees reliable global injection directly into the master `system.ltx` database (`pSettings`), resolving sub-include DLTX evaluation failures in G.A.M.M.A where vanilla parameters were silently retained.
+- **Vision Formula Hardening & Engine Decoupling (`visual_memory_manager.script`):** Fully decoupled `danger_mult` from the engine-passed `time_quant` variable (`danger_mult = 1.0`), preventing visual accumulation rate collapse (which previously plummeted to `0.002` on vanilla/GAMMA engine baselines). Stalkers now acquire visual targets with crisp, consistent responsiveness across all modpacks and engine versions.
+
+### 2026-08-16 — v5.14: AlifeTactics 1.2.0 Full Integration, Point-Blank Vision Fix & Math Hardening
+- **Zero-Interference AlifeTactics 1.2.0 Integration (`stealth_noise.script`):** When `noise_handoff` is enabled (default ON) and AlifeTactics is detected, `stealth_noise.script` now cleanly skips all footstep `investigate()` calls, giving AlifeTactics (`at_noise.script` & `at_danger.script`) 100% exclusive authority over stalker footstep alerting and tactical search behavior without duplicate alert stamping or AI state conflicts. The HUD noise bar and item-drop sounds remain fully active.
+- **Vision Engine Responsiveness Calibration (`mod_m_stalker_stealth.ltx` & `mod_m_stalker_zombied_stealth.ltx`):**
+  - Calibrated `time_quant = 0.05` (was `0.5 - 1.0` which caused a 10x-20x artificial visual accumulation delay where NPCs would stare at the player point-blank for 15-30s without confirming visual contact).
+  - Re-tuned `visibility_threshold = 25.0` (free) and `20.0` (danger) for crisp, responsive visual target acquisition (0.5s - 1.5s at close range, 4s - 8s at distance).
+  - Restored `always_visible_distance = 0.15` (free) and `0.20` (danger) with `transparency_threshold = 0.85 / 0.75` for natural foliage and bush concealment.
+- **Close-Range Proximity Awareness & Luminosity Tuning (`visual_memory_manager.script`):**
+  - Added a dynamic proximity multiplier (`prox_boost = 1 + (6 - object_distance) * 0.75`) so enemies within 6 meters acquire direct line-of-sight targets exponentially faster, preventing visual blindness at point-blank range.
+  - Normalized `lumin_r2` (`/ 2.35`) and night curves for realistic lighting gradients across day/night cycles.
+  - Pre-populated `cfg` defaults and added safe guards to `lights_lum()` and `db.actor` queries against `nil` references.
+  - Added explicit `math.max(0, ...)` bounds to `eq_dist`, `lum_dist`, and `step_incr` to prevent distance falloff formulas from subtracting detection.
+- **Hidden Corpse Persistence Bug Fix (`stealth_takedown.script`):** Fixed a bug in the 30-second periodic corpse registry pruning where entries were checked against `stealth_noise.online_npcs[id]` (which only contains living NPCs), causing hidden corpses to lose their hidden status after 30 seconds. Pruning now checks `alife():object(id)`, ensuring corpses remain permanently hidden until deleted by the engine.
+- **Logging Module Robustness (`stealth_log.script`):** Corrected the module initialization and function export (`stealth_log = stealth_log or {}` and `function log(msg)`), ensuring that `stealth_overhaul.log` is reliably created and updated in `appdata/logs/`.
+
+### 2026-08-15 — v5.13: DLTX Architecture, Memory Leak Prevention & Lifecycle Hardening
+- **Bug fix — `stealth_noise.script`:** The "BusyHands" error caused by the `compute_radius()` function was fixed; this function was attempting to read belt artifacts using:
+```lua
+for i = 8, 19 do
+local item = a:item_in_slot(i)
+```
+In the X-Ray / Anomaly engine, actor slots only range from 1 to 13 (knife, weapons, suit, helmet, PDA, detector, flashlight, backpack, etc.).
+Slots 14 through 19 do not exist in `item_in_slot`.
+Calling `db.actor:item_in_slot(14)` or a higher index causes a failure in the engine's C++ function due to an out-of-range index. The "BusyHandsDebug" handler in the Modded Exes intercepted the exception and forced a crash_save`.
+- **Full DLTX Modernization (`mod_*.ltx`):** Converted monolithic file replacements (`m_stalker.ltx`, `m_stalker_zombied.ltx`, `xr_danger.ltx`) into modular DLTX patches (`mod_m_stalker_stealth.ltx`, `mod_m_stalker_zombied_stealth.ltx`, `mod_xr_danger_stealth.ltx`). This ensures 100% plug-and-play compatibility with any other AI, creature or HD model mod, producing **zero file conflicts** in Mod Organizer 2.
+- **Memory Leak & Stale Data Prevention (`visual_memory_manager.script`):** Added a dedicated `purge_stale_memory` routine (running every 15 s) that cleans up tracking tables (`marked`, `alarm_boost`, `muzzle_t`, `vis_acc`, `vis_decay`, `vis_last`) for NPCs that are dead or have despawned, preventing memory bloat in long playthroughs.
+- **Corpse Hiding & Performance (`stealth_takedown.script`):** Switched corpse detection to the engine-native C++ spatial iterator `level.iterate_nearest` within a 3.0 m radius (with fallback to `db.storage`), greatly boosting search efficiency and eliminating missed dead bodies. Added periodic 30 s pruning of released corpse IDs so `m_data.stealth_corpses` never accumulates orphaned data in save files.
+- **Particle Lifecycle Hardening (`stealth_nvg.script`):** Added `game_object_on_net_destroy`, `actor_on_net_destroy`, and `on_game_end` handlers to guarantee that all eye-dot particles in `particles_t` are explicitly stopped and cleared from memory when NPCs despawn, switch levels, or exit the game.
+- **HUD Lifecycle Cleanup (`light_gem.script`):** Added explicit `deactivate_hud()` invocation in `on_game_end` to guarantee clean UI detachment on game exit.
+- **Localization Completeness (`ui_st_stealth.xml`):** Added missing descriptions for `ui_mcm_stealth_icon_x_desc` and `ui_mcm_stealth_icon_y_desc` across all three languages (English, Spanish, and native CP1251 Russian).
+
+### 2026-08-15 — v5.12: Code Quality & Bug Fixes
+
+Internal quality pass — no gameplay changes, no save compatibility breaks.
+
+- **Bug fix — `stealth_noise.script`:** `compute_radius()` was defined **twice** in the same file; Lua silently used the second (uncached) definition, leaving the optimised cached version (outfit / artifact slots) completely dead. Removed the duplicate. The active version now correctly caches the outfit multiplier and belt-artifact multipliers, avoiding an `iterate_inventory` call on every 250 ms update.
+- **Performance — `stealth_noise.script`:** `purge_stale()` was calling `level.object_by_id()` in a loop on every 250 ms tick. The engine-driven `on_net_destroy` callback already removes objects immediately; `purge_stale` is now throttled to run at most **once per second** as a safety fallback — reducing hot-path cost with no correctness impact.
+- **API — `stealth_noise.script`:** Added public `remove_from_registry(id)` function so other modules (`stealth_ui`) no longer reach into the `online_npcs` table directly.
+- **Cleanup — `stealth_ui.script`:** Now calls `stealth_noise.remove_from_registry()` instead of writing to `online_npcs` externally.
+- **Bug fix — `stealth_mcm.script`:** Four separator items all shared the same `id = "divider"` in the MCM tree. They are now uniquely named `divider_a / b / c / d`.
+- **New MCM option — `npc_flash`** (default OFF): NPCs that observe another NPC with an active flashlight get a brief vision boost. Previously this was hardcoded to `false` with a comment saying "change this if FPS tanks". It is now a proper MCM checkbox, exposed in all three localisations (EN / RU / ES). Default remains OFF to avoid FPS impact on dense maps.
+- **Cleanup — `stealth_takedown.script`:** Corpse-registry pruning replaced the unreliable `tg % 30000 < 200` check (which fired only if the update landed within a 200 ms window of the 30 s mark) with a proper `corpse_cleanup_timer` variable — cleanup now runs deterministically every 30 seconds.
+- **Cleanup — `stealth_nvg.script`:** Translated all Spanish-language code comments to English for consistency.
+- **Cleanup — `xr_danger.script`:** Removed three permanently-disabled `--[[ ... --]]` blocks (warning-shot behaviour and a smart-terrain alarm call that were commented out).
+
+### 2026-08-14 — v5.11: Bug Fixes, Balance & New Features
+- **Crash Fix (`stealth_nvg.script`):** Fixed a fatal error (`FATAL ERROR... item not found, id`) that occurred when an NPC without a valid character profile spawned.
+- **Balance - NPC Vision & Accuracy (`m_stalker.ltx`):** Tuned vision parameters (FOV, detection time, etc.) and weapon dispersion to create more fair and tactical combat.
+- **Balance - Immunity Progression (`m_stalker.ltx`, `m_stalker_zombied.ltx`):** Reworked immunities for stalker ranks and zombified for a clearer difficulty curve and fixed an invulnerability bug.
+- **Optimization - Noise Calculation (`stealth_noise.script`):** Optimized the footstep noise calculation by caching outfit and artifact multipliers, reducing CPU load.
+- **New Feature - Color-Coded NVG (`stealth_nvg.script`):** The NVG light dot on NPCs' eyes now changes color based on their relation to the player (Green: Ally, Yellow: Neutral, Red: Enemy), providing immediate visual feedback.
+
+### 2026-08-12 — v5.10: script optimization
+- **Removed redundant script** (`camp_lum.script`): its campfire lighting detection is duplicated — and better implemented — in `visual_memory_manager.script` (throttled to 1 Hz). The `luminocity_inc` variable it defined was not used by any other script.
+- **Logging optimization** (`stealth_log.script`): the `log` function now caches the log folder path (`log_path`) after locating it the first time — no more repeated filesystem probes on every write.
+- **HUD optimization** (`light_gem.script`, `stealth_ui.script`): MCM settings are now cached in a local `cfg` table, read once at game start and refreshed only when an MCM option changes — values are no longer fetched every frame in the UI `Update` loops.
+- **Detection formula optimization** (`visual_memory_manager.script`): the hot-path `get_visible_value` function now uses the cached `cfg.debugx` value instead of calling `stealth_mcm.get_config("debugx")` on every evaluation.
+
+### 2026-08-11 — v5.9: neutral NPCs no longer react to footsteps
+- **Neutral NPCs ignore your footsteps** (`stealth_noise.script`, `stealth_mcm.script`): players reported that neutral NPCs kept going on alert (`threat_danger`) whenever the player walked, ran or sprinted near them. Root cause: the noise system only excluded FRIENDS (goodwill >= 1000) from investigating, so neutrals (goodwill 0) were treated like hostiles within the footstep radius (walk 10 m / run 20 m / sprint 30 m) every 250 ms.
+- **New MCM option `noise_hostile_only`** (default ON) + localized strings (EN/RU/ES): only stalkers whose engine relation to the actor is ENEMY (`relation == game_object.enemy`, matching the `game_relations.ltx` attitude thresholds) now investigate footstep noise. Neutrals and friends no longer go on alert when you walk or run near them. Disable the option to restore the old behaviour (everyone reacts to footsteps).
+- Item-drop noise (`noise_at`) and monster alarms (`alarm_nearby`) are unchanged — they still alert neutrals, which keeps realistic reactions to loud events.
+
+### 2026-08-09 — v5.8: noise-bar hotkey, hidden corpses survive saves, cheaper HUD
+- **Noise bar hotkey** (`stealth_mcm.script`, `light_gem.script`): new MCM option `noise_bar_key` (default F8, 0 = unbound). Pressing the key toggles the noise bar in-game without opening the menu. Registered via the `on_key_press` callback with menu/dialog guards (blocked in menus, trade and conversations — guide pattern), localized ON/OFF tips (EN/RU/ES), and the override resets whenever any MCM option changes.
+- **Hidden corpses persist across saves** (`stealth_takedown.script`): the hidden-corpse registry is saved/loaded through the `save_state`/`load_state` callbacks. After a reload, corpse objects that still exist are re-hidden (`set_visible(false)` + `set_corpse_ready(false)`, both `pcall`-guarded) and keep suppressing NPC danger reactions — no more "reappearing" hidden corpses after loading.
+- **Performance** (`stealth_ui.script`): the expensive line-of-sight checks (`see()`) in the detection-eye and monster passes now run at most every 200 ms (down from every 100 ms tick), while the meter/decay math still updates at 10 Hz. Halves the `see()` load (~400 → ~200 calls/s); the red/amber state refreshes at 5 Hz, imperceptible visually.
+- **Smarter drop noise** (`stealth_noise.script`): dropping an item now alerts NPCs within `max(10 m, current noise radius)` instead of a fixed 10 m — a dropped can while sprinting is heard farther.
+- **Crash fix** (`xr_danger.script`): `danger:time()` can return `false`, which made `eval_danger` do arithmetic on a boolean → fatal Lua error (`lua_pcall_failed`) on modded exes. `get_danger_time` and the line-318 check already coerce via `tonumber(...) or 0`; now the stored evaluator state (`self.a.danger_time`) and the public `set_script_danger` input are coerced the same way, so even a save created by a pre-fix build or a third-party mod calling `set_script_danger` with `false` can no longer trigger the crash.
+
+### 2026-08-09 — v5.7: companions excluded from the detection meter + independent noise-bar toggle
+- **Companions never light the detection eye** (`stealth_ui.script`): `is_ally_of_actor` now also treats any NPC traveling in the actor's squad (escorts/companions) as an ally — they no longer turn the eye red/amber or contribute to the meter, even when their goodwill to the actor is below FRIENDS. Squad detection is checked via `get_squad()` with `pcall` guards (no squad → falls back to the goodwill check).
+- **New MCM option `noise_bar`** (default ON) + localized strings (EN/RU/ES): the blue noise-level bar under the HUD icon can now be hidden independently (`light_gem.script`) while the footstep noise system keeps working.
+
+### 2026-08-08 — v5.6: no magic squad knowledge (AlifeTactics hit-disclosure gate)
+- **New MCM option `at_disclosure_gate`** (default ON) + localized strings (EN/RU/ES). When AlifeTactics is installed, AT's `at_disclosure` force-injects the shooter into the whole squad's memory on the first faction-enemy hit, even when nobody saw or heard the attack. This mod wraps `xcombat.disclose_enemy` (AT's only disclosure call site, resolved live at call time — covers hit, redisclose and inherit paths) so actor-initiated disclosures only reach squad members who can actually see the actor or are already fighting him. NPC-vs-NPC disclosures and all non-actor callers pass through unchanged; the return value is only used for counting in AT, so suppression is side-effect free. Verified: no other mod in the GAMMA pack calls `disclose_enemy`, `pcall` guards on `see()`/`best_enemy()` prevent dead-object crashes.
+
+### 2026-08-08 — v5.5: configurable alarm radii
+- **New MCM options** (`stealth_mcm.script`): `monster_alarm_radius` (0–300 m, default 150), `monster_alarm_dur` (0–10 s, default 4 s), `squad_alert_range` (0–500 m, default 200), `squad_alert_dur` (0–10 s, default 3 s). The monster alarm (`stealth_ui.script`) and the squad alert (`visual_memory_manager.script`) now read them live every tick — no restart needed; setting a radius to 0 disables the respective system entirely.
+
+### 2026-08-08 — v5.4: full compatibility with the GAMMA Alife pack
+- **Hidden-corpse danger suppression is now universal** (`stealth_takedown.script`): moved into a global `npc_on_eval_danger` subscriber. It fires no matter which `xr_danger` wins the VFS — vanilla, this mod's copy, or the AlifeTactics runtime patch — so a hidden corpse never makes NPCs react. The internal check in `xr_danger` stays as reinforcement.
+- **Footstep noise cooperates with AlifeTactics** (`stealth_noise.script`): auto-detects AT at runtime (`at_mcm` + `danger_move_noise`). When AT's movement-noise is active, hostile stalkers inside this mod's noise radius are skipped (AT stamps them with its own radii) — no double `set_script_danger`. Item drops, monster alarms, HUD noise bar and neutral-NPC investigation remain this mod's own. New MCM option `noise_handoff` (default ON) forces this mod's full system when disabled.
+- **New MCM option `noise_handoff`** + localized strings (EN/RU/ES).
+- Verified against xlibs 1.8.4, AlifePlus 1.8.6, AlifeBalance 1.1.3, AlifeGuard 1.3.1, AlifeTactics 1.1.6: no shared files, no callback collisions, AT probes (`actid`, `DangerIgnoreActor`, entry points) satisfied by this mod's `xr_danger`.
+
+### 2026-08-08 — v5.3: stability fixes (verified on MT-TEST build 10039)
+- **Fatal dead-NPC crash fixed** (`visual_memory_manager.script`): `npc_on_before_hit` now guards `npc:alive()` and only reads the pending-hit record when it exists, before calling `npc:see(db.actor)` — an NPC that dies and hits the actor on the same tick (e.g. a bloodsucker's death attack) no longer crashes the engine with `cannot check visibility of dead object` / `GetAttitude`.
+- **Dedicated log made resilient** (`stealth_log.script`): the log path is now resolved through three candidates (`$logs$` virtual path → `appdata/logs` → `fs_root/appdata/logs`) with `get_log_path()` as a last resort; a `nil` config value counts as **enabled** (only `false` disables); if the path or `io.open` fails, a one-time `!StealthOverhaul:` diagnostic is printed into `xray_*.log` instead of failing silently.
+- **MCM robustness** (`stealth_mcm.script`): `get_config` falls back to the built-in defaults when `ui_mcm.get` returns `nil` (option not registered / bad path) — no more nil-index errors on startup.
+- Verified live: all stealth scripts load with zero errors and `logs/stealth_overhaul.log` is created and written.
+
+### 2026-08-07 — v5.2: allies no longer detect the player
+- **Allied NPCs are excluded from the stealth system** (`stealth_ui.script`, `visual_memory_manager.script`, `stealth_noise.script`): a stalker whose goodwill to the actor is `>= game_relations.FRIENDS` no longer contributes detection to the eye icon, never accumulates `vis_acc` in the detection formula, and won't investigate the player's noise or get alarmed by monsters spotting him. Only enemies, neutrals and hostile mutants still detect you.
+- Detection icon now only reacts to non-allied NPCs; allied squads nearby no longer trigger amber/red states.
+
+### 2026-08-07 — v5.1: fix — NPCs in alert when standing still
+- **Fixed** (`stealth_noise.script`): when the player was standing still, `compute_radius()` fell through to the `run` branch (20 m), so NPCs within 20 m of the player were put into alert (`threat_danger`) every 250 ms — most visible right after loading a save near friendly NPCs. The radius is now `0` when the player isn't moving (`mcAnyMove`), and movement states are mapped in the correct order (sprint 30 m, crouch-walk 3 m, walk 10 m, run 20 m).
+
+### 2026-08-07 — v5: localization & HUD defaults
+- **Russian translation rewritten** (`text/rus/ui_st_stealth.xml`): fixed garbled machine-translated strings (mojibake), full retranslation of every option and description.
+- **Spanish translation cleaned** (`text/spa/ui_st_stealth.xml`): accents removed from all strings to avoid encoding issues in-game.
+- **Default HUD icon position changed** from `700/700` to `970/650` (`stealth_mcm.script` defaults + MCM sliders), and the light-gem statics in `ui_light_gem.xml` / `ui_light_gem_16.xml` / `ui_light_gem_21.xml` were repositioned and resized (24×32) to match the 21:9/16:9/16:10 layouts.
+- Validated in-game: full session (Cordon, quicksave) with zero errors from all stealth scripts.
+
+### 2026-08-06 — v4: engine-native improvements
+- **Event-driven NPC registry** (`stealth_noise.script`): `online_npcs` is now maintained via the engine's `game_object_on_net_spawn` / `game_object_on_net_destroy` callbacks (NPCs/monsters added/removed instantly, online/offline switching included) instead of waiting for the periodic 5 s `db.storage` scan — the periodic refresh remains as a safety fallback.
+- **Noise-radius debug visualization** (`stealth_noise.script`): with the MCM `debugx` flag ON, the current noise radius is drawn in-world via the Modded Exes `debug_render` API (translucent blue sphere around the actor).
+- **Fixed `xr_combat_ignore.script`**: the stalker-vs-military Cordon distance rule compared `comm` twice instead of `ene_comm` (`comm == "stalker" and comm == "army"` → `ene_comm == "army"`).
+
+### 2026-08-06 — v3: takedown crash fix
+- Fixed a fatal error in `stealth_takedown.script` (`attempt to index local 'obj' (a boolean value)`) that crashed the game on `actor_on_update`: the takedown/hide-corpse loops iterated the NPC registry values as objects, but the registry stores `true` markers (`id → true`). Both loops now resolve the NPC via `level.object_by_id(id)` like `stealth_noise`/`stealth_ui`, and `alive()` returns `false` for non-object values.
+- The ID-based registry rule now holds across all scripts: NPCs are tracked by ID only and resolved on demand — destroyed objects can never crash a callback.
+
+### 2026-08-06 — v2.31 features ported
+- **NPC NVG system** ported from Stealth 2.31: rank-gated NVG ownership, visible eye-dot particle at night, NVG owners switch off their headlamp (`sr_light` patch). Works on Anomaly 1.5.2 and 1.5.3.
+- **Dual HUD** ported from Stealth 2.31: `icon_type` (light indicator / NPC vision bar) + movable icon (`icon_x`/`icon_y`) — replaces the fixed light gem (`light_gem_mcm.script` removed).
+- The night-vision detection boost in `visual_memory_manager.script` is now gated by actual NVG ownership (`npc_nvg` + `stealth_nvg.has_nvg`) instead of applying to every NPC.
+
+### 2026-08-06 — Stability rewrite (v2)
+- Rewrote `stealth_noise.script`, `stealth_ui.script` and `stealth_takedown.script` around an **ID-based registry**: NPCs are tracked by ID only and resolved on demand via `level.object_by_id()` — destroyed objects can never crash a callback.
+- Only real engine callbacks are registered (`actor_on_update`, `actor_on_item_drop`); nonexistent ones (`npc_on_binder_online/offline`, `actor_on_bolt_throw`) were removed.
+- Fixed a fatal `level` shadowing bug in `noise_at()` (parameter hid the global level table) that crashed on item drop / disconnect.
+- Added `alive()` guards to the detection-eye loop so dead-but-not-destroyed NPCs are skipped (fixes "cannot check visibility of dead object" spam).
+- Bolt-throw noise removed — the `actor_on_bolt_throw` callback does not exist in Anomaly; item-drop noise (10 m) remains.
+
+## Credits
+
+- **xcvb** — original Stealth 2.0.1 addon
+- **Alundaio** — NPC muzzle flash, terrain camo and campfire lighting ported from *NPC's can't see through foliage 1.8.2 DLTX*
+- Addon page: <https://www.moddb.com/mods/stalker-anomaly/addons/stealth1>
+
+> **Note:** if you use *NPC's can't see through foliage 1.8.2 DLTX* alongside this mod, disable its `visual_memory_manager.script` (or give this mod higher priority in MO2) — both files are mutually exclusive. The foliage vision itself works via DLTX configs and is unaffected.

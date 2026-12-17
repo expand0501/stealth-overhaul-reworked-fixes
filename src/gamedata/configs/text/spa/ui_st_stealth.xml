@@ -100,7 +100,7 @@
 		<text>Visibilidad nocturna</text>
 	</string>
 	<string id="ui_mcm_stealth_nvg_val_desc">
-		<text>Vision nocturna de los NPC con NVG (stalkers de rango alto, marcados con un punto visible de noche). Cuanto mas alto, mejor te ven en la oscuridad. "0" desactiva el sistema NVG. \n \n Predeterminado: 1,0</text>
+		<text>Vision nocturna de los NPC con NVG (stalkers de rango alto, marcados con un punto visible de noche). 1 = ven igual que los NPC sin NVG; cuanto mas alto, mejor te ven en la oscuridad. Los valores inferiores a 1 cuentan como 1, "0" desactiva el sistema NVG. \n \n Predeterminado: 1,0</text>
 	</string>
 
 	<string id="ui_mcm_stealth_npc_flash">
@@ -190,12 +190,6 @@
 	<string id="ui_mcm_stealth_noise_handoff_desc">
 		<text>Cuando AlifeTactics esta instalado con su ruido de movimiento activo, las alertas de pasos de los hostiles se delegan a el (sin doble aviso), y el medidor de ruido muestra el radio de AlifeTactics (5 m andando, agachado en silencio). Desactiva para usar siempre los radios de ruido propios de este mod.</text>
 	</string>
-	<string id="ui_mcm_stealth_noise_hostile_only">
-		<text>Solo hostiles por pasos</text>
-	</string>
-	<string id="ui_mcm_stealth_noise_hostile_only_desc">
-		<text>Solo los NPC cuya faccion es hostil hacia ti reaccionan a tus pasos. Los neutrales y amigos los ignoran y no se ponen en alerta al caminar o correr cerca. El ruido de soltar objetos y las alarmas de monstruos siguen alertando a todos.</text>
-	</string>
 	<string id="ui_mcm_stealth_scent">
 		<text>Olor a sangre</text>
 	</string>
@@ -239,10 +233,10 @@
 	</string>
 
 	<string id="ui_mcm_stealth_hide_corpse">
-		<text>Ocultar cadaveres</text>
+		<text>Ocultar cadaveres a los NPC</text>
 	</string>
 	<string id="ui_mcm_stealth_hide_corpse_desc">
-		<text>Agachate junto a un cadaver reciente mientras lo miras para ocultarlo. Los cadaveres ocultos nunca son descubiertos por otros stalkers.</text>
+		<text>Agachate a menos de 2 m de un cadaver y miralo durante 1,5 segundos: los demas stalkers dejaran de reaccionar ante el. El cuerpo sigue visible y se puede saquear.</text>
 	</string>
 
 	<string id="ui_mcm_stealth_squad_weapon_warn">
@@ -376,6 +370,10 @@
 	</string>
 	<string id="ui_st_stealth_hud_compromised">
 		<text>DESCUBIERTO</text>
+	</string>
+
+	<string id="ui_st_stealth_corpse_ignored">
+		<text>Los demas stalkers ignoraran este cadaver</text>
 	</string>
 
 </string_table>

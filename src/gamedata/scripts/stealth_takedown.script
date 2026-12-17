@@ -1,8 +1,10 @@
--- Stealth Overhaul: silent takedowns and corpse hiding
+-- Stealth Overhaul: silent takedowns and corpse concealing
 -- by xcvb
 
 STEALTH_REWORKED = true  -- Marker checked by stealth_compat.script (this file is Stealth Overhaul Reworked's own)
 
+-- corpses: npc id -> {hidden, t}. "hidden" = other stalkers never react to this body. The body itself stays
+-- visible and lootable (set_visible and set_corpse_ready, called here before, do not exist for game objects).
 corpses = {}
 local hide_timer = {}
 local last_update = 0
@@ -237,11 +239,9 @@ function stealth_takedown_update()
 						c.t = tg
 						corpses[id] = c
 						hide_timer[id] = nil
-						pcall(function() npc:set_corpse_ready(false) end)
-						pcall(function() npc:set_visible(false) end)
-						news_manager.send_tip(db.actor, "Corpse hidden", 0, nil, 1500)
+						news_manager.send_tip(db.actor, game.translate_string("ui_st_stealth_corpse_ignored"), 0, nil, 1500)
 						stealth_log.count("corpses_hidden")
-						stealth_log.log(string.format("Corpse hidden: NPC %d (%s) at distance %.1fm", id, npc:character_name() or npc:name(), math.sqrt(pos:distance_to_sqr(ap))), "TAKEDOWN")
+						stealth_log.log(string.format("Corpse concealed: NPC %d (%s) at distance %.1fm", id, npc:character_name() or npc:name(), math.sqrt(pos:distance_to_sqr(ap))), "TAKEDOWN")
 					end
 				end
 			end
@@ -264,18 +264,14 @@ function stealth_takedown_update()
 end
 
 function save_state(m_data)
-	-- Persist the hidden-corpse registry into the save (survives save/load;
-	-- the engine keeps the corpse invisible, this table keeps the danger
-	-- suppression working after a reload).
+	-- Persist the registry: it keeps the danger suppression working after a reload.
 	m_data.stealth_corpses = corpses
 end
 
 function load_state(m_data)
-	-- Restore the hidden-corpse registry. load_state runs before the level's
-	-- objects exist (level.object_by_id is still nil here), so the entries are
-	-- kept as they are and the invisibility flags are re-applied later: in
-	-- actor_on_first_update and whenever a corpse comes online. Entries whose
-	-- server object is gone are pruned by the 30 s cleanup in stealth_takedown_update.
+	-- Restore the registry. load_state runs before the level's objects exist, so the entries
+	-- are not checked here: those whose server object is gone are pruned by the 30 s cleanup
+	-- in stealth_takedown_update.
 	corpses = {}
 	local saved = m_data and m_data.stealth_corpses
 	if not (saved and type(saved) == "table") then return end
@@ -286,39 +282,6 @@ function load_state(m_data)
 	end
 end
 
-local function reapply_hidden(obj)
-	-- Make a hidden corpse invisible and unlootable again. The engine flags do not
-	-- survive a save/load or the corpse going offline; the registry entry does.
-	if not obj then return end
-	local c = corpses[obj:id()]
-	if not (c and c.hidden) then return end
-	if not (IsStalker(obj) and not alive(obj)) then return end
-	pcall(function() obj:set_corpse_ready(false) end)
-	pcall(function() obj:set_visible(false) end)
-end
-
-local function on_object_net_spawn(obj)
-	-- A hidden corpse came online (level load or entering the online radius)
-	if obj and corpses[obj:id()] then reapply_hidden(obj) end
-end
-
-local function on_first_update()
-	-- Level objects are online now: re-hide every restored corpse already present
-	local restored = 0
-	for id, c in pairs(corpses) do
-		if c.hidden then
-			local obj = level.object_by_id(id)
-			if obj then
-				reapply_hidden(obj)
-				restored = restored + 1
-			end
-		end
-	end
-	if restored > 0 then
-		stealth_log.log("Corpse hiding: re-hid " .. restored .. " restored corpse(s) after load", "SYSTEM")
-	end
-end
-
 function on_game_start()
 	RegisterScriptCallback("actor_on_update", stealth_log.guard("stealth_takedown.stealth_takedown_update", stealth_takedown_update))
 	RegisterScriptCallback("actor_on_weapon_fired", stealth_log.guard("stealth_takedown.on_weapon_fired", on_weapon_fired))
@@ -326,8 +289,6 @@ function on_game_start()
 	RegisterScriptCallback("npc_on_eval_danger", on_eval_danger)
 	RegisterScriptCallback("save_state", save_state)
 	RegisterScriptCallback("load_state", load_state)
-	RegisterScriptCallback("actor_on_first_update", on_first_update)
-	RegisterScriptCallback("game_object_on_net_spawn", on_object_net_spawn)  -- Modded exes callback (already used by stealth_noise)
 end
 
 -- Export local functions for unit testing
