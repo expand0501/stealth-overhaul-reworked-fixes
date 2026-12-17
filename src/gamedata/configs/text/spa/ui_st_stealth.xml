@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+
+<!-- 
+	MCM
+-->
+<string_table>
+
+
+	<string id="ui_mcm_stealth_title">
+		<text>Sigilo</text>
+	</string>
+	<string id="ui_mcm_menu_stealth">
+		<text>Revision del sigilo (mejorada)</text>
+	</string>
+
+	<string id="ui_mcm_stealth_memory">
+		<text>Memoria</text>
+	</string>
+	<string id="ui_mcm_stealth_memory_desc">
+		<text>Multiplicador de memoria. (Si un NPC ya ha visto al objetivo, recibira una bonificacion en su vision contra dicho objetivo. Esta bonificacion disminuye con el tiempo; con el valor predeterminado de 1,0, el NPC tarda unos 100 segundos reales en reducir la bonificacion a 0 frente a ese objetivo). \n \n 
+			Predeterminado: 1,0
+		</text>
+	</string>
+
+	<string id="ui_mcm_stealth_luminocity">
+	<text>Luminosidad</text>
+	</string>
+	<string id="ui_mcm_stealth_luminocity_desc">
+		<text>Multiplicador de luminosidad. (Luz sobre el objeto) \n \n 
+			Predeterminado: 1,0
+		</text>
+	</string>
+
+	<string id="ui_mcm_stealth_distance">
+		<text>Distancia</text>
+	</string>
+	<string id="ui_mcm_stealth_distance_desc">
+		<text>Multiplicador de distancia. (Distancia entre objetos, alcance y campo de vision) \n \n 
+			Predeterminado: 1,0
+		</text>
+	</string>
+
+	<string id="ui_mcm_stealth_velocity">
+		<text>Velocidad</text>
+	</string>
+	<string id="ui_mcm_stealth_velocity_desc">
+		<text>Multiplicador de velocidad. (Velocidad del objeto) \n	\n 
+			Predeterminado: 1,0
+		</text>
+	</string>
+
+	<string id="ui_mcm_stealth_weight">
+	<text>Peso</text>
+	</string>
+	<string id="ui_mcm_stealth_weight_desc">
+	<text>Multiplicador de peso. (Peso que lleva el actor) \n
+	\n Predeterminado: 1,0</text>
+	</string>
+
+	<string id="ui_mcm_stealth_crouch">
+	<text>Agacharse</text>
+	</string>
+	<string id="ui_mcm_stealth_crouch_desc">
+		<text>Multiplicador al agacharse. \n \n 
+			Predeterminado: 0,4
+		</text>
+	</string>
+
+	<string id="ui_mcm_stealth_low_crouch">
+		<text>Agacharse al maximo</text>
+	</string>
+	<string id="ui_mcm_stealth_low_crouch_desc">
+		<text>Multiplicador al agacharse al maximo. \n \n 
+			Predeterminado: 0,25
+		</text>
+	</string>
+
+	<string id="ui_mcm_stealth_icon">
+		<text>Panel de sigilo</text>
+	</string>
+	<string id="ui_mcm_stealth_icon_desc">
+		<text>Muestra el panel de sigilo: línea de estado (oculto / sospecha / buscando / descubierto), medidor de visibilidad (cuánta luz te da; ámbar con la linterna encendida) y medidor de ruido.</text>
+	</string>
+
+
+	<string id="ui_mcm_stealth_icon_x">
+		<text>Posición X del panel</text>
+	</string>
+	<string id="ui_mcm_stealth_icon_x_desc">
+		<text>Posición horizontal del panel de sigilo (borde izquierdo, de 0 a 1000). \n \n Por defecto: 840</text>
+	</string>
+	<string id="ui_mcm_stealth_icon_y">
+		<text>Posición Y del panel</text>
+	</string>
+	<string id="ui_mcm_stealth_icon_y_desc">
+		<text>Posición vertical del panel de sigilo (borde superior, de 0 a 768). \n \n Por defecto: 650</text>
+	</string>
+
+	<string id="ui_mcm_stealth_nvg_val">
+		<text>Visibilidad nocturna</text>
+	</string>
+	<string id="ui_mcm_stealth_nvg_val_desc">
+		<text>Vision nocturna de los NPC con NVG (stalkers de rango alto, marcados con un punto visible de noche). Cuanto mas alto, mejor te ven en la oscuridad. "0" desactiva el sistema NVG. \n \n Predeterminado: 1,0</text>
+	</string>
+
+	<string id="ui_mcm_stealth_npc_flash">
+		<text>Vision con linterna entre NPC</text>
+	</string>
+	<string id="ui_mcm_stealth_npc_flash_desc">
+		<text>Cuando esta activo, un NPC que ve a otro NPC con la linterna encendida desde lejos recibe un breve aumento de vision. Añade inmersion pero puede reducir los FPS en mapas con muchos NPC. Desactivado por defecto.</text>
+	</string>
+	<string id="ui_mcm_stealth_michiko_patch">
+		<text>Parche para el clima de Michiko</text>
+	</string>
+	<string id="ui_mcm_stealth_michiko_patch_desc">
+		<text>Se recomienda activar esta opcion si utilizas el clima de Michiko.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_debugx">
+		<text>Depuracion</text>
+	</string>
+	<string id="ui_mcm_stealth_debugx_desc">
+		<text>Muestra las variables de la ecuacion (para obtener el umbral correcto, debes mantener el cursor sobre el objeto en todo momento): \n \n 
+			Consola: todas las variables \n \n
+			Noticias dinamicas: si el objeto ve al actor o no \n \n 
+			Mensaje en la parte inferior de la pantalla: umbral de visibilidad del objeto (y variables que puedes modificar en el MCM)
+		</text>
+	</string>
+
+	<string id="ui_mcm_stealth_logging">
+		<text>Registro (log)</text>
+	</string>
+	<string id="ui_mcm_stealth_logging_desc">
+		<text>Escribe un archivo de registro dedicado (logs/stealth_overhaul.log) con los eventos de deteccion y ruido. Util para depurar.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_log_stats">
+		<text>Telemetría en el log (STATS)</text>
+	</string>
+
+	<string id="ui_mcm_stealth_log_stats_desc">
+		<text>Añade cada cierto tiempo un bloque STATS a stealth_overhaul.log: FPS, estado del jugador (agachado, luz, ruido), tiempos del gancho de visión (time_delta/time_quant), medidores de detección y contadores de eventos. Actívalo cuando envíes logs al autor del mod.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_log_stats_interval">
+		<text>Intervalo de telemetría (segundos)</text>
+	</string>
+
+	<string id="ui_mcm_stealth_log_stats_interval_desc">
+		<text>Segundos entre dos bloques STATS en el log.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_noise">
+		<text>Ruido de pasos</text>
+	</string>
+	<string id="ui_mcm_stealth_noise_desc">
+		<text>Activa el sistema de ruido de pasos. El movimiento, la armadura, el peso, el sangrado y la lluvia afectan a la distancia a la que los NPC pueden oirte. Los NPC investigan los ruidos sospechosos.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_noise_bar">
+		<text>Medidor de ruido</text>
+	</string>
+	<string id="ui_mcm_stealth_noise_bar_desc">
+		<text>Muestra el medidor de ruido en el panel de sigilo. La pequeña marca de debajo es la distancia del hostil más cercano: cuando tu ruido la alcanza, ese NPC te oye (ámbar; rojo = alerta alta).</text>
+	</string>
+
+	<string id="ui_mcm_stealth_noise_bar_key">
+		<text>Tecla de la barra de ruido</text>
+	</string>
+	<string id="ui_mcm_stealth_noise_bar_key_desc">
+		<text>Tecla para alternar la visibilidad de la barra de ruido en el juego sin abrir el menu. Ponla a 0 en el MCM para desasignarla.</text>
+	</string>
+	<string id="ui_st_stealth_noise_bar_on">
+		<text>Barra de ruido: ON</text>
+	</string>
+	<string id="ui_st_stealth_noise_bar_off">
+		<text>Barra de ruido: OFF</text>
+	</string>
+
+	<string id="ui_mcm_stealth_noise_scale">
+		<text>Radio de ruido</text>
+	</string>
+	<string id="ui_mcm_stealth_noise_scale_desc">
+		<text>Multiplicador global para el radio de ruido de los pasos. Un valor mas alto hace que sea mas facil oirte.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_noise_handoff">
+		<text>Delegacion a AlifeTactics</text>
+	</string>
+	<string id="ui_mcm_stealth_noise_handoff_desc">
+		<text>Cuando AlifeTactics esta instalado con su ruido de movimiento activo, las alertas de pasos de los hostiles se delegan a el (sin doble aviso), y el medidor de ruido muestra el radio de AlifeTactics (5 m andando, agachado en silencio). Desactiva para usar siempre los radios de ruido propios de este mod.</text>
+	</string>
+	<string id="ui_mcm_stealth_noise_hostile_only">
+		<text>Solo hostiles por pasos</text>
+	</string>
+	<string id="ui_mcm_stealth_noise_hostile_only_desc">
+		<text>Solo los NPC cuya faccion es hostil hacia ti reaccionan a tus pasos. Los neutrales y amigos los ignoran y no se ponen en alerta al caminar o correr cerca. El ruido de soltar objetos y las alarmas de monstruos siguen alertando a todos.</text>
+	</string>
+	<string id="ui_mcm_stealth_scent">
+		<text>Olor a sangre</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_desc">
+		<text>Los mutantes detectan mas rapido a un actor que sangra. Pueden oler la sangre.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_glare">
+		<text>Deslumbramiento por linterna</text>
+	</string>
+	<string id="ui_mcm_stealth_glare_desc">
+		<text>Apuntar con la linterna directamente a la cara de un NPC lo deslumbra (su vision empeora), pero la luz delata tu posicion.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_adaptation">
+		<text>Adaptacion a la oscuridad</text>
+	</string>
+	<string id="ui_mcm_stealth_adaptation_desc">
+		<text>Los NPC que han estado recientemente bajo una luz intensa tardan mas en adaptarse a la oscuridad.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_community">
+		<text>Percepcion de la comunidad</text>
+	</string>
+	<string id="ui_mcm_stealth_community_desc">
+		<text>Los militares y mercenarios estan mas alerta que los bandidos o los ecologistas.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_npc_nvg">
+		<text>Vision nocturna de los NPC</text>
+	</string>
+	<string id="ui_mcm_stealth_npc_nvg_desc">
+		<text>Los NPC equipados con dispositivos de vision nocturna ven mejor por la noche.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_takedown">
+		<text>Eliminaciones silenciosas</text>
+	</string>
+	<string id="ui_mcm_stealth_takedown_desc">
+		<text>Cuchillo + agacharse + objetivo desprevenido + por la espalda = muerte silenciosa instantanea.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_hide_corpse">
+		<text>Ocultar cadaveres</text>
+	</string>
+	<string id="ui_mcm_stealth_hide_corpse_desc">
+		<text>Agachate junto a un cadaver reciente mientras lo miras para ocultarlo. Los cadaveres ocultos nunca son descubiertos por otros stalkers.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_squad_weapon_warn">
+		<text>Todo el escuadrón reacciona al arma desenfundada</text>
+	</string>
+	<string id="ui_mcm_stealth_squad_weapon_warn_desc">
+		<text>En el juego base solo el líder del escuadrón te pide que guardes el arma. Con esta opción, cualquier miembro neutral cerca de ti también reacciona (levanta el arma y te avisa) mientras lleves un arma en las manos, hasta que la bajes o la guardes. Solo habla un NPC por hoguera, sea cual sea su escuadrón; los demás levantan el arma en silencio. De cerca siguen apuntándote en vez de darse la vuelta. Como en el juego base, se ignoran los amigos, los escuadrones con los que ya hablaste y el arma bajada.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_monster_alarm_radius">
+		<text>Radio de alarma de monstruos</text>
+	</string>
+	<string id="ui_mcm_stealth_monster_alarm_radius_desc">
+		<text>Cuando un monstruo te ve, alerta a los stalkers cercanos dentro de este radio. "0" desactiva esta alarma.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_monster_alarm_dur">
+		<text>Duracion de la alarma de monstruos</text>
+	</string>
+	<string id="ui_mcm_stealth_monster_alarm_dur_desc">
+		<text>Cuanto dura el impulso de alarma que reciben los stalkers avisados por un monstruo.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_view_range">
+		<text>Alcance de vista de NPC normales</text>
+	</string>
+	<string id="ui_mcm_stealth_view_range_desc">
+		<text>Más allá de esta distancia (metros) los NPC normales ya no pueden descubrirte: solo los francotiradores en su puesto y, si se activa abajo, los NPC con un arma con mira. Los NPC que ya te combaten, que un compañero alertó o que te vieron en el último minuto conservan su alcance completo. "0" desactiva el límite (todos ven hasta 160 m).</text>
+	</string>
+	<string id="ui_mcm_stealth_long_sight_scoped">
+		<text>Las armas con mira ven lejos</text>
+	</string>
+	<string id="ui_mcm_stealth_long_sight_scoped_desc">
+		<text>Los NPC con un arma con mira (montada o integrada) pueden descubrirte más allá del alcance normal, como los francotiradores.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_fog_vision">
+		<text>La niebla te oculta</text>
+	</string>
+	<string id="ui_mcm_stealth_fog_vision_desc">
+		<text>La niebla del clima hace que los NPC tarden más en descubrir a cualquiera, más cuanto más lejos, según la distancia de niebla actual. Con niebla densa, a 80 m te descubren a un 60 % de la velocidad y a 120 m a un 30 %; en un día despejado el efecto es pequeño. "0" lo desactiva; bajo tierra no tiene efecto.</text>
+	</string>
+	<string id="ui_mcm_stealth_rank_perception">
+		<text>La experiencia afecta a la percepción</text>
+	</string>
+	<string id="ui_mcm_stealth_rank_perception_desc">
+		<text>Los NPC con más experiencia te descubren antes: novato 0,85x, aprendiz 0,9x, experimentado 0,95x, profesional 1,0x, veterano 1,05x, experto 1,1x, maestro 1,15x, leyenda 1,2x.</text>
+	</string>
+
+	<string id="st_stealth_compat_replaced">
+		<text>Stealth Overhaul Reworked: otro mod sustituye %s. Baja Stealth Overhaul Reworked al final de la lista de mods de MO2 (máxima prioridad: debe ganar).</text>
+	</string>
+	<string id="st_stealth_compat_original">
+		<text>Stealth Overhaul Reworked: el Stealth Overhaul original (xcvb) está activo. Desactívalo en MO2: este mod lo sustituye.</text>
+	</string>
+	<string id="st_stealth_compat_text">
+		<text>Stealth Overhaul Reworked: otro mod sustituye sus textos (ui_st_stealth.xml) y las opciones nuevas de MCM aparecen sin traducir. Pon Stealth Overhaul Reworked por debajo de los paquetes de traducción en la lista de MO2 (más prioridad).</text>
+	</string>
+
+	<string id="ui_mcm_stealth_squad_alert_range">
+		<text>Radio de alerta de escuadron</text>
+	</string>
+	<string id="ui_mcm_stealth_squad_alert_range_desc">
+		<text>Cuando un NPC te ve, sus companeros de escuadron dentro de este radio reciben un impulso de deteccion. "0" desactiva esta alerta.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_squad_alert_dur">
+		<text>Duracion de la alerta de escuadron</text>
+	</string>
+	<string id="ui_mcm_stealth_squad_alert_dur_desc">
+		<text>Cuanto dura el impulso de deteccion que reciben los companeros de escuadron.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_at_disclosure_gate">
+		<text>Filtro de revelacion de escuadron (xlibs/AT)</text>
+	</string>
+	<string id="ui_mcm_stealth_at_disclosure_gate_desc">
+		<text>Con xlibs instalado (AlifeTactics y otros mods Alife), un NPC solo recibe tu posicion mediante la revelacion de enemigos de xlibs si puede verte o ya esta combatiendo contigo. Evita que todo el escuadron sepa magicamente donde estas tras un golpe no visto. Desactiva para restaurar el comportamiento original.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_hud_indicators">
+		<text>Indicadores de amenaza</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_indicators_desc">
+		<text>Arcos alrededor de la mira que apuntan a cada NPC hostil que te está notando. El arco se llena a medida que sube su detección: blanco = te nota, ámbar = te busca, rojo = te ve.</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_scale">
+		<text>Tamaño de la HUD</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_scale_desc">
+		<text>Tamaño del panel de sigilo y del anillo de indicadores de amenaza.</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_opacity">
+		<text>Opacidad de la HUD</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_opacity_desc">
+		<text>Opacidad de toda la HUD de sigilo.</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_ind_scale">
+		<text>Tamaño de los indicadores</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_ind_scale_desc">
+		<text>Tamaño de los arcos alrededor de la mira, además del tamaño del HUD. Con valores bajos se ven más pequeños y más cerca de la mira.</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_ind_opacity">
+		<text>Opacidad de los indicadores</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_ind_opacity_desc">
+		<text>Opacidad de los arcos alrededor de la mira, además de la opacidad del HUD.</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_worn">
+		<text>Aspecto desgastado</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_worn_desc">
+		<text>Dibuja el HUD con texturas gastadas y arañadas que encajan con el juego. Desactivado: formas limpias.</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_autohide">
+		<text>Ocultar panel automáticamente</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_autohide_desc">
+		<text>Desvanece el panel de sigilo tras unos segundos si estás oculto y no hay hostiles a menos de 60 m. Vuelve en cuanto pasa algo.</text>
+	</string>
+	<string id="ui_st_stealth_hud_hidden">
+		<text>OCULTO</text>
+	</string>
+	<string id="ui_st_stealth_hud_suspicious">
+		<text>SOSPECHA</text>
+	</string>
+	<string id="ui_st_stealth_hud_searching">
+		<text>BUSCANDO</text>
+	</string>
+	<string id="ui_st_stealth_hud_compromised">
+		<text>DESCUBIERTO</text>
+	</string>
+
+</string_table>

@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="windows-1251"?>
+
+<!-- 
+	MCM
+-->
+<string_table>
+	<string id="ui_mcm_stealth_title">
+		<text>Скрытность</text>
+	</string>
+	<string id="ui_mcm_menu_stealth">
+		<text>“Пересмотр скрытности (улучшенный)”</text>
+	</string>
+
+	<string id="ui_mcm_stealth_memory">
+		<text>Память</text>
+	</string>
+	<string id="ui_mcm_stealth_memory_desc">
+		<text>Множитель памяти. (Если NPC уже заметил цель, он получает бонус к дальности/четкости обнаружения этой цели. Бонус со временем уменьшается; при значении по умолчанию 1.0 NPC теряет этот бонус в отношении цели примерно за 100 секунд реального времени) \n
+		\n По умолчанию: 1.0</text>
+	</string>
+
+	<string id="ui_mcm_stealth_luminocity">
+		<text>Освещенность</text>
+	</string>
+	<string id="ui_mcm_stealth_luminocity_desc">
+		<text>Множитель освещенности. (Уровень света, падающего на объект) \n
+		\n По умолчанию: 1.0</text>
+	</string>
+
+	<string id="ui_mcm_stealth_distance">
+		<text>Дистанция</text>
+	</string>
+	<string id="ui_mcm_stealth_distance_desc">
+		<text>Множитель дистанции. (Расстояние между объектами, дальность обнаружения и угол обзора) \n
+		\n По умолчанию: 1.0</text>
+	</string>
+
+	<string id="ui_mcm_stealth_velocity">
+		<text>Скорость</text>
+	</string>
+	<string id="ui_mcm_stealth_velocity_desc">
+		<text>Множитель скорости. (Скорость перемещения объекта) \n
+		\n По умолчанию: 1.0</text>
+	</string>
+
+	<string id="ui_mcm_stealth_weight">
+		<text>Вес</text>
+	</string>
+	<string id="ui_mcm_stealth_weight_desc">
+		<text>Множитель веса. (Вес снаряжения персонажа) \n
+		\n По умолчанию: 1.0</text>
+	</string>
+
+	<string id="ui_mcm_stealth_crouch">
+		<text>Приседание</text>
+	</string>
+	<string id="ui_mcm_stealth_crouch_desc">
+		<text>Множитель приседания. \n
+		\n По умолчанию: 0.4</text>
+	</string>
+
+	<string id="ui_mcm_stealth_low_crouch">
+		<text>Низкое приседание</text>
+	</string>
+	<string id="ui_mcm_stealth_low_crouch_desc">
+		<text>Множитель для низкого приседания. \n
+		\n По умолчанию: 0.25</text>
+	</string>
+
+	<string id="ui_mcm_stealth_icon">
+		<text>Панель скрытности</text>
+	</string>
+	<string id="ui_mcm_stealth_icon_desc">
+		<text>Показывать панель скрытности: строка состояния (скрыт / подозрение / поиск / обнаружен), шкала заметности (насколько вы освещены; янтарная при включённом фонаре) и шкала шума.</text>
+	</string>
+
+
+	<string id="ui_mcm_stealth_icon_x">
+		<text>Позиция панели X</text>
+	</string>
+	<string id="ui_mcm_stealth_icon_x_desc">
+		<text>Горизонтальная позиция панели скрытности (левый край, от 0 до 1000). \n \n По умолчанию: 840</text>
+	</string>
+	<string id="ui_mcm_stealth_icon_y">
+		<text>Позиция панели Y</text>
+	</string>
+	<string id="ui_mcm_stealth_icon_y_desc">
+		<text>Вертикальная позиция панели скрытности (верхний край, от 0 до 768). \n \n По умолчанию: 650</text>
+	</string>
+
+	<string id="ui_mcm_stealth_nvg_val">
+		<text>Видимость ночью</text>
+	</string>
+	<string id="ui_mcm_stealth_nvg_val_desc">
+		<text>Ночное зрение NPC, использующих ПНВ (сталкеры высоких рангов, отмеченные ночью видимой точкой). Чем выше значение, тем лучше они видят вас в темноте. Значение «0» отключает систему ПНВ. \n \n По умолчанию: 1.0</text>
+	</string>
+	<string id="ui_mcm_stealth_npc_flash">
+		<text>NPC flashlight vision</text>
+	</string>
+	<string id="ui_mcm_stealth_npc_flash_desc">
+		<text>When enabled, an NPC that sees another NPC with an active flashlight from afar gets a brief vision boost. Adds immersion but may reduce FPS on maps with many NPCs. Off by default.</text>
+	</string>
+	<string id="ui_mcm_stealth_michiko_patch">
+		<text>Патч для погоды Michiko</text>
+	</string>
+	<string id="ui_mcm_stealth_michiko_patch_desc">
+		<text>Рекомендуется включить, если вы используете погодный мод Michiko.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_debugx">
+		<text>Отладка</text>
+	</string>
+	<string id="ui_mcm_stealth_debugx_desc">
+		<text>Отображение переменных расчета (для корректного определения порога необходимо постоянно удерживать курсор на объекте): \n
+		\n Консоль: все переменные \n
+		\n Динамические новости: видит ли объект игрока \n
+		\n Сообщение в нижней части экрана: порог видимости объекта (и переменные, которые можно изменить в MCM)</text>
+	</string>
+
+	<string id="ui_mcm_stealth_logging">
+		<text>Журнал</text>
+	</string>
+	<string id="ui_mcm_stealth_logging_desc">
+		<text>Записывать отдельный файл журнала (logs/stealth_overhaul.log) с событиями обнаружения и шума. Полезно для отладки.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_log_stats">
+		<text>Телеметрия в журнале (STATS)</text>
+	</string>
+
+	<string id="ui_mcm_stealth_log_stats_desc">
+		<text>Через заданный интервал добавляет в stealth_overhaul.log блок STATS: FPS, состояние игрока (присед, освещённость, шум), тайминги функции зрения (time_delta/time_quant), шкалы обнаружения и счётчики событий. Включите, когда отправляете журналы автору мода.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_log_stats_interval">
+		<text>Интервал телеметрии (секунды)</text>
+	</string>
+
+	<string id="ui_mcm_stealth_log_stats_interval_desc">
+		<text>Количество секунд между двумя блоками STATS в журнале.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_noise">
+		<text>Шум шагов</text>
+	</string>
+	<string id="ui_mcm_stealth_noise_desc">
+		<text>Включить систему шума шагов. Передвижение, броня, вес, кровотечение и дождь влияют на то, с какого расстояния вас могут услышать NPC. NPC реагируют на подозрительные звуки.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_noise_bar">
+		<text>Шкала шума</text>
+	</string>
+	<string id="ui_mcm_stealth_noise_bar_desc">
+		<text>Показывать шкалу шума на панели скрытности. Маркер под ней — расстояние до ближайшего врага: когда ваш шум до него доходит, этот NPC вас слышит (янтарный; красный = высокая тревога).</text>
+	</string>
+
+	<string id="ui_mcm_stealth_noise_bar_key">
+		<text>Клавиша индикатора шума</text>
+	</string>
+	<string id="ui_mcm_stealth_noise_bar_key_desc">
+		<text>Клавиша переключения видимости индикатора шума в игре без открытия меню. Установите 0 в MCM, чтобы отключить привязку.</text>
+	</string>
+	<string id="ui_st_stealth_noise_bar_on">
+		<text>Индикатор шума: ВКЛ</text>
+	</string>
+	<string id="ui_st_stealth_noise_bar_off">
+		<text>Индикатор шума: ВЫКЛ</text>
+	</string>
+
+	<string id="ui_mcm_stealth_noise_scale">
+		<text>Радиус шума</text>
+	</string>
+	<string id="ui_mcm_stealth_noise_scale_desc">
+		<text>Глобальный множитель радиуса шума шагов. Чем выше значение, тем легче вас услышать.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_noise_handoff">
+		<text>Передача шума AlifeTactics</text>
+	</string>
+	<string id="ui_mcm_stealth_noise_handoff_desc">
+		<text>Когда установлен AlifeTactics и его система шума движения включена, оповещение враждебных сталкеров о шагах передается ему (без двойных тревог), а индикатор шума показывает радиус AlifeTactics (5 м шагом, присев бесшумно). Отключите, чтобы всегда использовать собственные радиусы шума этого мода.</text>
+	</string>
+	<string id="ui_mcm_stealth_noise_hostile_only">
+		<text>Шаги предупреждают только врагов</text>
+	</string>
+	<string id="ui_mcm_stealth_noise_hostile_only_desc">
+		<text>Только NPC враждебной к вам фракции реагируют на ваши шаги. Нейтралы и союзники их игнорируют и не переходят в тревогу, когда вы идете или бежите рядом. Шум от выброшенных предметов и тревога от монстров по-прежнему предупреждают всех.</text>
+	</string>
+	<string id="ui_mcm_stealth_scent">
+		<text>Запах крови</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_desc">
+		<text>Мутанты быстрее обнаруживают персонажа с кровотечением. Они чуют запах крови.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_glare">
+		<text>Ослепление фонарем</text>
+	</string>
+	<string id="ui_mcm_stealth_glare_desc">
+		<text>Если направить луч фонаря прямо в лицо NPC, это ослепит его (он будет хуже вас видеть), но свет выдаст ваше местоположение.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_adaptation">
+		<text>Адаптация к темноте</text>
+	</string>
+	<string id="ui_mcm_stealth_adaptation_desc">
+		<text>NPC, недавно находившиеся на ярком свету, медленнее адаптируются к темноте.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_community">
+		<text>Бдительность группировок</text>
+	</string>
+	<string id="ui_mcm_stealth_community_desc">
+		<text>Военные и наемники более бдительны, чем бандиты или экологи.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_npc_nvg">
+		<text>ПНВ у NPC</text>
+	</string>
+	<string id="ui_mcm_stealth_npc_nvg_desc">
+		<text>NPC, оснащенные приборами ночного видения, лучше видят в темноте.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_takedown">
+		<text>Бесшумные устранения</text>
+	</string>
+	<string id="ui_mcm_stealth_takedown_desc">
+		<text>Нож + приседание + незамеченная цель + удар со спины = мгновенное бесшумное убийство.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_hide_corpse">
+		<text>Прятать трупы</text>
+	</string>
+	<string id="ui_mcm_stealth_hide_corpse_desc">
+		<text>Присядьте рядом со свежим трупом, повернувшись к нему лицом, чтобы спрятать его. Спрятанные трупы не будут обнаружены другими сталкерами.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_squad_weapon_warn">
+		<text>Реакция всего отряда на оружие</text>
+	</string>
+	<string id="ui_mcm_stealth_squad_weapon_warn_desc">
+		<text>В оригинале убрать оружие просит только командир отряда. С этой опцией так же реагирует любой нейтральный боец рядом с вами (поднимает оружие и предупреждает), пока оружие у вас в руках и не опущено. У каждого костра говорит только один боец, из какого бы отряда он ни был, остальные молча поднимают оружие. Вблизи они продолжают целиться в вас, а не отворачиваются. Как и в оригинале, друзья, отряды, с которыми вы уже говорили, и опущенное оружие не учитываются.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_monster_alarm_radius">
+		<text>Радиус тревоги мутантов</text>
+	</string>
+	<string id="ui_mcm_stealth_monster_alarm_radius_desc">
+		<text>Когда мутант замечает вас, он поднимает тревогу у ближайших сталкеров в этом радиусе. «0» отключает эту тревогу.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_monster_alarm_dur">
+		<text>Длительность тревоги мутантов</text>
+	</string>
+	<string id="ui_mcm_stealth_monster_alarm_dur_desc">
+		<text>Как долго длится бонус тревоги у сталкеров, поднятой мутантом.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_view_range">
+		<text>Дальность обзора обычных NPC</text>
+	</string>
+	<string id="ui_mcm_stealth_view_range_desc">
+		<text>Дальше этого расстояния (в метрах) обычные NPC не могут вас заметить: только снайперы на позиции и, если включено ниже, NPC с оружием с прицелом. NPC, которые уже сражаются с вами, подняты по тревоге товарищем или видели вас в последнюю минуту, сохраняют полную дальность. "0" отключает ограничение (все видят до 160 м).</text>
+	</string>
+	<string id="ui_mcm_stealth_long_sight_scoped">
+		<text>Оружие с прицелом видит далеко</text>
+	</string>
+	<string id="ui_mcm_stealth_long_sight_scoped_desc">
+		<text>NPC с оружием с прицелом (установленным или встроенным) могут заметить вас дальше обычной дальности, как снайперы.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_fog_vision">
+		<text>Туман скрывает вас</text>
+	</string>
+	<string id="ui_mcm_stealth_fog_vision_desc">
+		<text>Туман замедляет обнаружение кем-либо: чем дальше цель, тем сильнее, в зависимости от текущей дальности тумана. В густом тумане цель на 80 м обнаруживается примерно на 60% скорости, на 120 м около 30%; в ясный день эффект невелик. "0" отключает; под землей не действует.</text>
+	</string>
+	<string id="ui_mcm_stealth_rank_perception">
+		<text>Опыт влияет на восприятие</text>
+	</string>
+	<string id="ui_mcm_stealth_rank_perception_desc">
+		<text>Опытные NPC замечают вас быстрее: новичок 0.85x, опытный новичок 0.9x, опытный 0.95x, профессионал 1.0x, ветеран 1.05x, эксперт 1.1x, мастер 1.15x, легенда 1.2x.</text>
+	</string>
+
+	<string id="st_stealth_compat_replaced">
+		<text>Stealth Overhaul Reworked: другой мод заменяет %s. Переместите Stealth Overhaul Reworked в конец списка модов MO2 (наивысший приоритет).</text>
+	</string>
+	<string id="st_stealth_compat_original">
+		<text>Stealth Overhaul Reworked: активен оригинальный Stealth Overhaul (xcvb). Отключите его в MO2: этот мод его заменяет.</text>
+	</string>
+	<string id="st_stealth_compat_text">
+		<text>Stealth Overhaul Reworked: другой мод заменяет его тексты (ui_st_stealth.xml), и новые опции MCM показываются без перевода. Поставьте Stealth Overhaul Reworked ниже пакетов перевода в списке MO2 (выше приоритет).</text>
+	</string>
+
+	<string id="ui_mcm_stealth_squad_alert_range">
+		<text>Радиус тревоги группы</text>
+	</string>
+	<string id="ui_mcm_stealth_squad_alert_range_desc">
+		<text>Когда NPC замечает вас, его товарищи по группе в этом радиусе получают бонус обнаружения. «0» отключает эту тревогу.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_squad_alert_dur">
+		<text>Длительность тревоги группы</text>
+	</string>
+	<string id="ui_mcm_stealth_squad_alert_dur_desc">
+		<text>Как долго длится бонус обнаружения у товарищей по группе.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_at_disclosure_gate">
+		<text>Ограничение раскрытия отряду (xlibs/AT)</text>
+	</string>
+	<string id="ui_mcm_stealth_at_disclosure_gate_desc">
+		<text>Если установлен xlibs (AlifeTactics и другие моды Alife), NPC узнаёт вашу позицию через раскрытие врага xlibs, только если видит вас или уже сражается с вами. Предотвращает «магическое» знание позиции всей группой после незамеченного попадания. Отключите, чтобы вернуть стандартное поведение.</text>
+	</string>
+
+	<string id="ui_mcm_stealth_hud_indicators">
+		<text>Индикаторы угрозы</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_indicators_desc">
+		<text>Дуги вокруг прицела, указывающие на каждого враждебного NPC, который вас замечает. Дуга заполняется по мере роста обнаружения: белая = замечает, янтарная = ищет, красная = видит вас.</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_scale">
+		<text>Размер интерфейса</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_scale_desc">
+		<text>Размер панели скрытности и кольца индикаторов угрозы.</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_opacity">
+		<text>Непрозрачность интерфейса</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_opacity_desc">
+		<text>Непрозрачность всего интерфейса скрытности.</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_ind_scale">
+		<text>Размер индикаторов угрозы</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_ind_scale_desc">
+		<text>Размер дуг вокруг прицела, в дополнение к размеру HUD. Меньшие значения делают их мельче и ближе к прицелу.</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_ind_opacity">
+		<text>Прозрачность индикаторов угрозы</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_ind_opacity_desc">
+		<text>Непрозрачность дуг вокруг прицела, в дополнение к непрозрачности HUD.</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_worn">
+		<text>Потёртый вид</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_worn_desc">
+		<text>HUD с потёртыми, поцарапанными текстурами в стиле игры. Выключено: чистые формы.</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_autohide">
+		<text>Автоскрытие панели</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_autohide_desc">
+		<text>Плавно скрывать панель через несколько секунд, если вы скрыты и в радиусе 60 м нет врагов. Панель вернётся, как только что-то произойдёт.</text>
+	</string>
+	<string id="ui_st_stealth_hud_hidden">
+		<text>СКРЫТ</text>
+	</string>
+	<string id="ui_st_stealth_hud_suspicious">
+		<text>ПОДОЗРЕНИЕ</text>
+	</string>
+	<string id="ui_st_stealth_hud_searching">
+		<text>ПОИСК</text>
+	</string>
+	<string id="ui_st_stealth_hud_compromised">
+		<text>ОБНАРУЖЕН</text>
+	</string>
+
+</string_table>

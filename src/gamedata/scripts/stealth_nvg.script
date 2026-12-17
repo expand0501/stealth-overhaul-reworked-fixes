@@ -1,0 +1,301 @@
+-- Stealth Overhaul: NPC NVG system (rank-gated, visible eye dot, torch off)
+-- ported from Stealth 2.31 (by xcvb), adapted for the Reworked build
+
+STEALTH_REWORKED = true  -- Marker checked by stealth_compat.script (this file is Stealth Overhaul Reworked's own)
+
+stealth_nvg_ps = {}
+local particles_t = {}
+local allow_upd = false
+local nvg_dbg = false
+local last_update = 0
+local last_prune = 0
+-- stealth_nvg_ps: npc id -> true (owns NVG) / false (rolled, no NVG). The roll is
+-- made once per NPC and saved, so ownership is stable across online/offline trips.
+
+local nvg_rank_chance = {
+	["novice"] = 0,
+	["trainee"] = 0,
+	["experienced"] = 0.2,
+	["professional"] = 0.2,
+	["veteran"] = 0.5,
+	["expert"] = 0.5,
+	["master"] = 0.85,
+	["legend"] = 1.0,
+}
+
+-- Particle file paths for each relation colour. These .pe files must exist in particles/stealth_nvg/.
+local nvg_particle_paths = {
+	[game_object.friend]  = "stealth_nvg\\nvg_dot_green",
+	[game_object.neutral] = "stealth_nvg\\nvg_dot_yellow",
+	[game_object.enemy]   = "stealth_nvg\\nvg_dot_red",
+}
+
+local scuffed_sr_light_patch
+
+function has_nvg(npc)
+	if not (npc and stealth_nvg_ps[npc:id()] == true) then return false end
+	local ok, res = pcall(npc.alive, npc)
+	return ok and res or false
+end
+
+function actor_on_update()
+	local tg = time_global()
+	if not allow_upd or (tg - last_update < 200) then return end -- Throttle to 5 times per second
+	last_update = tg
+
+	local nvg_mcm_val = stealth_mcm.get_config("nvg_val")
+	local hrs = level.get_time_hours() + level.get_time_minutes() / 60
+	local is_night = (hrs > 21 or hrs < 5)
+
+	-- If NVG system is off and it's not night, no need to loop
+	if nvg_mcm_val <= 0 and not is_night then
+		return
+	end
+
+	local should_play_particles = nvg_mcm_val > 0 and is_night
+	local ids_to_remove
+
+	for npc_id, owns in pairs(stealth_nvg_ps) do
+	if owns == true then  -- Only NVG owners need work; failed rolls are just remembered
+		local npc = level.object_by_id(npc_id)
+
+		if npc and IsStalker(npc) and npc:alive() then
+			-- Determine which particle colour is needed based on the relation to the actor
+			local rel = npc:relation(db.actor)
+			local required_path = nvg_particle_paths[rel] or nvg_particle_paths[game_object.enemy] -- Default to red for unknown relations
+
+			local particle_info = particles_t[npc_id]
+
+			-- If the particle does not exist or the relation changed, (re)create it with the correct colour
+			if not particle_info or particle_info.path ~= required_path then
+				if particle_info and particle_info.obj then
+					stop_if_playing(particle_info.obj)
+				end
+				local new_particle = particles_object(required_path)
+				particles_t[npc_id] = { obj = new_particle, path = required_path }
+				particle_info = particles_t[npc_id]
+			end
+
+			local particle = particle_info.obj
+
+			if should_play_particles then
+				play_or_move_particles(npc, particle)
+			else
+				stop_if_playing(particle)
+			end
+		else
+			-- Not a playing owner here (failed roll, offline, dead or not a stalker) -> no particle
+			local particle_info = particles_t[npc_id]
+			if particle_info and particle_info.obj then
+				stop_if_playing(particle_info.obj)
+				particles_t[npc_id] = nil
+			end
+
+			-- Forget the entry only when the NPC is really dead. An OFFLINE NPC keeps
+			-- its roll, otherwise every trip online re-rolled the dice.
+			if npc and IsStalker(npc) and not npc:alive() then
+				if not ids_to_remove then ids_to_remove = {} end
+				table.insert(ids_to_remove, npc_id)
+			end
+		end
+	end
+	end
+
+	-- Every 60 s drop entries whose server object no longer exists (released/despawned)
+	if tg - last_prune > 60000 then
+		last_prune = tg
+		local sim = alife()
+		if sim then
+			for id in pairs(stealth_nvg_ps) do
+				local se = sim:object(id)
+				if not (se and IsStalker(nil, se:clsid())) then
+					if not ids_to_remove then ids_to_remove = {} end
+					table.insert(ids_to_remove, id)
+				end
+			end
+		end
+	end
+
+	-- Remove cleaned up NPCs from the main list
+	if ids_to_remove then
+		for _, id in ipairs(ids_to_remove) do
+			stealth_nvg_ps[id] = nil
+		end
+	end
+end
+
+function play_or_move_particles(npc, particle_obj)
+	local eye_bone_pos
+	local ok, pos = pcall(function() return npc:bone_position("eyelid_1") end)
+	if ok and pos and pos:magnitude() > 0.01 then
+		eye_bone_pos = vector():set(pos)
+	else
+		local ok2, head_pos = pcall(function() return npc:bone_position("bip01_head") end)
+		if ok2 and head_pos and head_pos:magnitude() > 0.01 then
+			eye_bone_pos = vector():set(head_pos)
+		else
+			eye_bone_pos = vector():set(npc:position())
+			eye_bone_pos.y = eye_bone_pos.y + 1.6
+		end
+	end
+
+	local npc_dir = vector():set(npc:direction())
+	local eye_pos = eye_bone_pos:add(npc_dir:mul(0.1))
+	eye_pos.y = eye_pos.y + 0.05 -- Directly modify the y-component
+	
+	local zero = vector():set(0, 0, 0)
+	if not (particle_obj:playing()) then
+		particle_obj:play_at_pos(eye_pos)
+	else
+		particle_obj:move_to(eye_pos, zero)
+	end
+end
+
+function stop_if_playing(particle_obj)
+	if not particle_obj:playing() then return end
+	particle_obj:stop()
+end
+
+-----------------------------------------
+-- NVG owners turn off their headlamp at night (patched sr_light logic)
+if sr_light and sr_light.check_light then
+	scuffed_sr_light_patch = sr_light.check_light
+	function sr_light.check_light(npc)
+		local hrs = level.get_time_hours() + level.get_time_minutes() / 60
+		local is_night = (hrs > 21 or hrs < 5)
+
+		if not (stealth_mcm.get_config("nvg_val") > 0 and has_nvg(npc) and is_night) then -- MCM check here is fine as it's not per-frame
+			return scuffed_sr_light_patch(npc)
+		end
+
+		local st = db.storage[npc:id()]
+		local tg = time_global()
+		if not (st) then return end
+
+		if (st and tonumber(st.srlight_timer) and tg < tonumber(st.srlight_timer)) then
+			return
+		end
+		st.srlight_timer = tg + 2000 + math.random(100)
+
+		local torch = npc:object("device_torch")
+		if (torch and torch:attachable_item_enabled()) then
+			torch:enable_attachable_item(false)
+		end
+
+	end
+end
+
+function npc_on_net_spawn(npc, se_obj)
+	if not (se_obj and string.find(se_obj:section_name(), "sim_default", 1, true)) then return end
+	local id = se_obj.id
+	if stealth_nvg_ps[id] ~= nil then return end  -- Already rolled (owner or not): keep the result
+
+	CreateTimeEvent("nvg_spawn_delay_e_" .. id, "nvg_spawn_delay_a_" .. id, 1, function()
+		-- Re-resolve the server object by id: the one captured at spawn time may
+		-- have been released during the 1 s delay (dangling userdata).
+		local se = alife_object(id)
+		if not (se and IsStalker(nil, se:clsid())) then return true end
+		if stealth_nvg_ps[id] ~= nil then return true end
+
+		local profile_id = se.character_profile and se:character_profile()
+		if not profile_id or profile_id == "" then return true end
+
+		local rank_val = 0
+		local ok, rank_name = pcall(ranks.get_se_obj_rank_name, se)
+		if ok and rank_name then
+			rank_val = nvg_rank_chance[rank_name] or 0
+		end
+		local owns = rank_val > 0 and math.random() <= rank_val
+		stealth_nvg_ps[id] = owns  -- Remember the roll either way
+		if owns and stealth_log and stealth_log.count then stealth_log.count("nvg_owners_rolled") end
+		if owns and stealth_log and stealth_log.debug then
+			stealth_log.debug("NVG", "NPC %d (rank: %s) equipped with NVG", id, tostring(rank_name))
+		end
+		return true
+	end)
+
+end
+
+function actor_on_first_update()
+	local correct_game_ver = GAME_VERSION and (string.find(GAME_VERSION, "1.5.2") or string.find(GAME_VERSION, "1.5.3"))
+	if (not correct_game_ver) or (stealth_mcm.get_config("nvg_val") <= 0) then
+		empty_table(stealth_nvg_ps)
+		return
+	end
+
+	for id, v in pairs(stealth_nvg_ps) do
+		if type(v) ~= "boolean" then
+			stealth_nvg_ps[id] = (v ~= nil)  -- Legacy non-boolean entries meant "owner"
+		end
+	end
+
+	CreateTimeEvent("delay_for_game_objects_e", "delay_for_game_objects_a", 1, function()
+		allow_upd = true
+		return true
+	end)
+end
+
+function npc_on_death_callback(npc)
+	if not npc then return end
+	local id = npc:id()
+	if stealth_nvg_ps[id] then
+		stealth_nvg_ps[id] = nil
+	end
+
+	if particles_t[id] then
+		local particle_info = particles_t[id]
+		if particle_info.obj and particle_info.obj:playing() then
+			particle_info.obj:stop()
+		end
+		particles_t[id] = nil
+	end
+end
+
+local function on_net_destroy(obj)
+	if not obj then return end
+	local id = obj:id()
+	if particles_t[id] then
+		local particle_info = particles_t[id]
+		if particle_info and particle_info.obj and particle_info.obj:playing() then
+			particle_info.obj:stop()
+		end
+		particles_t[id] = nil
+	end
+end
+
+local function cleanup_all_particles()
+	for id, particle_info in pairs(particles_t) do
+		if particle_info and particle_info.obj and particle_info.obj:playing() then
+			particle_info.obj:stop()
+		end
+	end
+	particles_t = {}
+end
+
+function save_state(m_data)
+	m_data.stealth_nvg_ps = stealth_nvg_ps
+end
+
+function load_state(m_data)
+	stealth_nvg_ps = m_data.stealth_nvg_ps or {}
+end
+
+function pr(...)
+	if not nvg_dbg then return end
+	printf(...)
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_update", stealth_log.guard("stealth_nvg.actor_on_update", actor_on_update))
+	RegisterScriptCallback("npc_on_net_spawn", npc_on_net_spawn)
+	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+	RegisterScriptCallback("npc_on_death_callback", npc_on_death_callback)
+	RegisterScriptCallback("game_object_on_net_destroy", on_net_destroy)
+	RegisterScriptCallback("actor_on_net_destroy", cleanup_all_particles)
+	RegisterScriptCallback("save_state", save_state)
+	RegisterScriptCallback("load_state", load_state)
+end
+
+function on_game_end()
+	cleanup_all_particles()
+end
