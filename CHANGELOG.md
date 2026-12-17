@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- The stealth HUD no longer disappears for good when another mod cancels the player's death (Revival System, the
+  Seraphim artefact of Artefacts Reinvention): it removed itself on `actor_on_before_death` and came back only after a
+  reload or an MCM save.
+
 ## 0.2.0
 
 - Now a standalone mod: the complete Stealth Overhaul Reworked 5.40 with the fixes of 0.1.0, installed in place of

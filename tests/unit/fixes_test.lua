@@ -1,4 +1,4 @@
--- Findings 1, 2, 8, 9 and 10 of the 5.40 review, run against the shipped scripts.
+-- Findings 1, 2, 5, 8, 9 and 10 of the 5.40 review, run against the shipped scripts.
 -- Run with LUA_TEST_SRC = the installed original's scripts folder to see them fail there.
 local T = require("harness")
 local noop = function() end
@@ -126,6 +126,23 @@ T.test("10: noise stamps carry the place, not the player", function()
 	for i, grade in ipairs({ "solid", "faint" }) do
 		T.eq(got[i][3], nil, "object id") T.eq(got[i][4], pos, "position") T.eq(got[i][5], grade)
 	end
+end)
+
+T.test("5: the HUD survives a cancelled death", function()
+	local registered = {}
+	local hud = T.load_script("stealth_hud", {
+		class = function() return noop end,
+		StealthHud = setmetatable({}, { __call = function() return {} end }),
+		get_hud = function() return { AddDialogToRender = noop, RemoveDialogToRender = noop } end,
+		RegisterScriptCallback = function(name) registered[name] = (registered[name] or 0) + 1 end,
+		UnregisterScriptCallback = function(name) registered[name] = (registered[name] or 0) - 1 end,
+		stealth_log = LOG,
+	})
+	hud.activate_hud()
+	T.eq(registered.actor_on_net_destroy, 1, "level-exit cleanup")
+	T.eq(registered.actor_on_before_death, nil, "a cancellable death must not remove the HUD")
+	hud.deactivate_hud()
+	T.eq(registered.actor_on_net_destroy, 0)
 end)
 
 return T.run()

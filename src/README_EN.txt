@@ -1,4 +1,4 @@
-Stealth Overhaul Reworked 5.40 Fixed 0.2.0 by Expand
+Stealth Overhaul Reworked 5.40 Fixed 0.2.1 by Expand
 
 The complete mod "Stealth Overhaul Reworked" 5.40 with fixes. Standalone: it replaces the original, do not use both.
 
@@ -8,6 +8,7 @@ Fixes:
 - Mutants smell a bleeding player only within 20-60 m, depending on the bleeding.
 - NPCs alerted by a noise look at the place it came from, not at you through walls.
 - Removed the option "Hostile-only footsteps", which did nothing (only hostile NPCs react, as before).
+- The stealth HUD no longer disappears when another mod cancels the player's death (e.g. Revival System).
 - The log file and STATS telemetry are off by default (turn them on in MCM when you report a problem).
 
 Install: MO2, in place of Stealth Overhaul Reworked: disable it (and the patch "Stealth Overhaul Reworked Fixes",

@@ -6,7 +6,7 @@ state of every finding: workspace root `docs\reviews\2026-12-17-stealth-overhaul
 ## Decisions
 
 - Ships every game file of 5.40 (from the installed `Stealth_Overhaul_Reworked-0.5.40`, same as the archive), converted to CRLF; the original readme as `src\README_original_5.40.md`. Left out: the promo PNG under `textures\` and `MODDB_DESCRIPTION.md`.
-- Five scripts and the three `ui_st_stealth.xml` files carry the review fixes: the main changes sit inside local
+- Six scripts and the three `ui_st_stealth.xml` files carry the review fixes: the main changes sit inside local
   functions (`evaluate_visible`, `investigate`), so a runtime patch can't reach them. The first commit holds the
   unmodified 5.40 files: `git diff fb60623 -- src/gamedata` shows every change.
 - **Only for 5.40.** When the original mod is updated, compare its new files with the first commit and redo the edits.
@@ -37,6 +37,7 @@ state of every finding: workspace root `docs\reviews\2026-12-17-stealth-overhaul
 ## Open items
 
 - Not tested in game.
-- Review findings 3-7 and 11-13 and the low ones are not fixed.
+- Review findings 3, 4, 6, 7, 11-13 and the low ones are not fixed (5 fixed in 0.2.1). Package review of 0.2.0 with
+  findings A-D: `docs\reviews\2026-12-17-package-0.2.0.md`.
 - Publishing: full copy of another author's mod (MIT), no GitHub repository yet (ask Expand). `src\` files are MIT (their
   licence file ships with them); `LICENSE` covers only Expand's own work.
