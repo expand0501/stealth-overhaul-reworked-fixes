@@ -184,7 +184,6 @@
 		<text>When AlifeTactics is installed with its movement-noise enabled, hostile stalkers' footstep alerts are delegated to it (no double alerting), and the noise meter shows AlifeTactics' radius (5 m walking, crouching silent). Disable to always use this mod's own noise radii.</text>
 	</string>
 
-
 	<string id="ui_mcm_stealth_scent">
 		<text>Blood scent</text>
 	</string>
@@ -192,11 +191,42 @@
 		<text>Mutants detect a bleeding actor faster. They can smell blood.</text>
 	</string>
 
+	<string id="ui_mcm_stealth_scent_trail">
+		<text>Blood trail tracking</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_trail_desc">
+		<text>Requires Blood scent. While you bleed you leave a scent trail. A hostile mutant that comes across it follows it toward you, with its pack: it runs on a fresh trail, walks on an old one and creeps when it gets close. Dogs and bloodsuckers smell it from further away (even more at night); snorks, zombies, burers and controllers only from closer; rats ignore it. When the scent runs out it sniffs around for a while. The trail fades with time, rain washes it out faster, deep water cuts it, and it smells less once you stop bleeding. A hungry mutant may leave it for a fresh corpse.</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_trail_time">
+		<text>Blood trail duration (s)</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_trail_time_desc">
+		<text>How many seconds each point of the blood trail keeps its scent (shorter in the rain).</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_trail_warn">
+		<text>Blood trail warning</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_trail_warn_desc">
+		<text>Shows a message when a mutant or a pack picks up your blood trail (at most once a minute).</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_trail_sound">
+		<text>Growl on the trail</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_trail_sound_desc">
+		<text>The mutant that picks up your blood trail growls, so you can hear it coming.</text>
+	</string>
+	<string id="ui_mcm_stealth_blood_decals">
+		<text>Blood pools and footprints</text>
+	</string>
+	<string id="ui_mcm_stealth_blood_decals_desc">
+		<text>Standing still while bleeding leaves a growing pool of blood, and stepping in blood (yours or a fresh corpse's) leaves bloody footprints for a few steps. Footprints carry a faint scent. Requires the Modded Exes: without them nothing is drawn and the scent trail works the same.</text>
+	</string>
+
 	<string id="ui_mcm_stealth_glare">
 		<text>Flashlight glare</text>
 	</string>
 	<string id="ui_mcm_stealth_glare_desc">
-		<text>Pointing your flashlight directly at an NPC's face dazzles them (they see you worse), but the light gives away your position.</text>
+		<text>Pointing your flashlight directly at the face of an NPC within 25 m dazzles them (they see you worse), but the light gives away your position: they become suspicious.</text>
 	</string>
 
 	<string id="ui_mcm_stealth_adaptation">
@@ -228,10 +258,37 @@
 	</string>
 
 	<string id="ui_mcm_stealth_hide_corpse">
-		<text>Conceal corpses from NPCs</text>
+		<text>Hide corpses</text>
 	</string>
 	<string id="ui_mcm_stealth_hide_corpse_desc">
-		<text>Crouch within 2 m of a corpse and look at it for 1.5 seconds: other stalkers no longer react to it. The body stays visible and can still be looted.</text>
+		<text>Crouch next to a body, face it and hold the hide key for 3 seconds (a hostile stalker that sees you interrupts it). The body stays where it is and can still be looted; drag it somewhere dark first with the use key. NPCs ignore a hidden body until one walks right up to it or lights it with a torch, or until the body is moved.</text>
+	</string>
+	<string id="ui_mcm_stealth_hide_corpse_key">
+		<text>Hide body key</text>
+	</string>
+	<string id="ui_mcm_stealth_hide_corpse_key_desc">
+		<text>Key to hold (crouched, facing a body) to hide it. Default K. Set to 0 in MCM to unbind it.</text>
+	</string>
+	<string id="st_stealth_corpse_hiding">
+		<text>Hiding the body</text>
+	</string>
+	<string id="st_stealth_corpse_hidden">
+		<text>Body hidden</text>
+	</string>
+	<string id="st_stealth_corpse_interrupted">
+		<text>You are seen: hiding interrupted</text>
+	</string>
+	<string id="st_stealth_corpse_uncovered">
+		<text>The body is no longer hidden</text>
+	</string>
+	<string id="st_stealth_corpse_found">
+		<text>Someone found a hidden body</text>
+	</string>
+	<string id="st_stealth_scent_warn">
+		<text>Something has caught the scent of your blood...</text>
+	</string>
+	<string id="st_stealth_scent_warn_pack">
+		<text>A pack has caught the scent of your blood...</text>
 	</string>
 
 	<string id="ui_mcm_stealth_squad_weapon_warn">
@@ -245,7 +302,7 @@
 		<text>Monster alarm radius</text>
 	</string>
 	<string id="ui_mcm_stealth_monster_alarm_radius_desc">
-		<text>When a monster spots you, it alarms nearby stalkers within this radius. "0" disables this alarm.</text>
+		<text>When a hostile mutant spots you, it alarms hostile stalkers within this radius who see it or are within 30 m of it (at most once per 10 seconds per mutant). "0" disables this alarm.</text>
 	</string>
 
 	<string id="ui_mcm_stealth_monster_alarm_dur">
@@ -316,7 +373,31 @@
 		<text>Threat indicators</text>
 	</string>
 	<string id="ui_mcm_stealth_hud_indicators_desc">
-		<text>Arcs around the crosshair pointing at every hostile NPC that is noticing you. The arc fills as their detection rises: white = noticing, amber = searching, red = they see you.</text>
+		<text>Arcs around the crosshair pointing at every hostile NPC that is noticing you. The arc fills as their detection rises: white = noticing, amber = searching or after you without seeing you, red = they see you.</text>
+	</string>
+	<string id="ui_mcm_stealth_mutant_sound_dist">
+		<text>Mutant sounds alert NPCs within (m)</text>
+	</string>
+	<string id="ui_mcm_stealth_mutant_sound_dist_desc">
+		<text>NPCs go on alert when they hear a hostile mutant within this distance (metres), even behind a wall. "0" = mutant sounds never alert them. NPCs still react to mutants they see and to attacks.</text>
+	</string>
+	<string id="ui_mcm_stealth_mutant_sound_time">
+		<text>Alert after a mutant sound (s)</text>
+	</string>
+	<string id="ui_mcm_stealth_mutant_sound_time_desc">
+		<text>How many seconds NPCs stay on alert after the last sound of a hostile mutant. Every new sound within the distance above starts the time again. Lower = camps calm down sooner. No effect when that distance is "0".</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_notice_min">
+		<text>Detection shown from (%)</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_notice_min_desc">
+		<text>How far an enemy's detection of you must rise before the HUD shows it (white arc and SUSPICIOUS). Higher: fewer warnings from brief glimpses, but later ones. Changes only the HUD, not how NPCs detect you.</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_ignore_busy">
+		<text>Ignore enemies busy fighting</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_ignore_busy_desc">
+		<text>On: an enemy who is fighting someone else is not shown as noticing you until he really sees you, so the warning can come late. Off: every enemy who is noticing you is shown. Changes only the HUD.</text>
 	</string>
 	<string id="ui_mcm_stealth_hud_scale">
 		<text>HUD size</text>
@@ -365,10 +446,6 @@
 	</string>
 	<string id="ui_st_stealth_hud_compromised">
 		<text>COMPROMISED</text>
-	</string>
-
-	<string id="ui_st_stealth_corpse_ignored">
-		<text>Other stalkers will ignore this corpse</text>
 	</string>
 
 </string_table>

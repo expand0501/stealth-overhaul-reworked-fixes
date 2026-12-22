@@ -1,9 +1,13 @@
 {
-  "name": "Stealth Overhaul Reworked 5.40 Fixed",
-  "version": "0.2.1",
-  "zip": "Stealth_Overhaul_Reworked_5.40_Fixed_by_Expand_{version}",
+  "name": "Stealth Overhaul Reworked fix",
+  "version": "5.42_fix1",
+  "zip": "Stealth_Overhaul_Reworked_{version}_by_Expand",
+  "zipLegacy": [
+    "Stealth_Overhaul_Reworked_5.40_Fixed_by_Expand_{version}"
+  ],
   "versionFiles": [
     "src/README_EN.txt",
-    "src/README_RU.txt"
+    "src/README_RU.txt",
+    "src/gamedata/scripts/stealth_log.script"
   ]
 }

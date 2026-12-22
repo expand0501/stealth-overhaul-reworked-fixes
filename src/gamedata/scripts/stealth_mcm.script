@@ -19,6 +19,8 @@ local defaults = {          -- Fallback values used when MCM is not installed
 	["rank_perception"] = true,  -- Experienced NPCs notice you sooner (novice 0.85x ... legend 1.2x)
 	["icon"] = true,        -- Show the stealth panel (status, visibility and noise meters)
 	["hud_indicators"] = true,  -- Directional threat indicators around the crosshair
+	["hud_notice_min"] = 30,    -- Percent: weaker detection is not shown on the HUD (white arc, "suspicious")
+	["hud_ignore_busy"] = true,  -- HUD: hostiles fighting someone else are not shown as noticing you
 	["hud_scale"] = 1,      -- HUD size multiplier
 	["hud_opacity"] = 0.9,  -- HUD opacity
 	["hud_ind_scale"] = 0.8,     -- Threat indicator size, on top of hud_scale
@@ -40,15 +42,23 @@ local defaults = {          -- Fallback values used when MCM is not installed
 	["noise_scale"] = 1,    -- Global noise radius multiplier
 	["noise_handoff"] = true,  -- Delegate hostile footstep alerts to AlifeTactics (auto-detect)
 	["scent"] = true,       -- Mutants smell your blood
+	["scent_trail"] = true, -- Mutants follow your blood trail
+	["scent_trail_time"] = 90,  -- Seconds a blood trail keeps its scent
+	["scent_trail_warn"] = true,   -- Message when something picks up your blood trail
+	["scent_trail_sound"] = true,  -- The mutant growls when it picks up the trail
+	["blood_decals"] = true,       -- Visible blood pools and bloody footprints (Modded Exes)
 	["glare"] = true,       -- Flashlight blindness / backlight glare
 	["adaptation"] = true,  -- NPC eyes adapt between light and dark
 	["community"] = true,   -- Faction-specific perception
 	["npc_nvg"] = true,     -- NPCs with active NVGs see better at night
 	["takedown"] = true,    -- Enable silent knife takedowns
-	["hide_corpse"] = true, -- Enable corpse concealing (NPCs stop reacting to the body)
+	["hide_corpse"] = true, -- Enable corpse hiding
+	["hide_corpse_key"] = DIK_keys.DIK_K,  -- Hold to hide a body (0 = unbound)
 	["squad_weapon_warn"] = true,   -- Whole neutral squads (not only the leader) tell you to put your weapon away
 	["monster_alarm_radius"] = 150,  -- Radius in metres: monsters that spot you alert nearby stalkers (0 = disabled)
 	["monster_alarm_dur"] = 4000,    -- Duration (ms) of the monster alarm boost
+	["mutant_sound_dist"] = 30,      -- Metres: mutant sounds from farther away alert no NPC (0 = never, 70 = no extra limit)
+	["mutant_sound_time"] = 20,      -- Seconds an NPC stays alert after a mutant's last sound (75 = no extra limit)
 	["squad_alert_range"] = 200,     -- Radius in metres: squadmates of a spotting NPC get an alert boost (0 = disabled)
 	["squad_alert_dur"] = 3000,      -- Duration (ms) of the squad alert boost
 	["at_disclosure_gate"] = true,   -- AT hit-disclosure gate: squadmates only learn your position when they see/fight you
@@ -105,6 +115,8 @@ function on_mcm_load()
 			{id = "rank_perception", type = "check", val = 1, def = true},                       -- Checkbox: rank-based perception
 			{id = "icon", type = "check", val = 1, def = true},                                  -- Checkbox: stealth panel
 			{id = "hud_indicators", type = "check", val = 1, def = true},                        -- Checkbox: threat indicators
+			{id = "hud_notice_min", type = "track", val = 2, min=5,max=90,step=5, def = defaults.hud_notice_min},  -- Slider: weakest detection shown (%)
+			{id = "hud_ignore_busy", type = "check", val = 1, def = defaults.hud_ignore_busy},   -- Checkbox: skip hostiles busy with another enemy
 			{id = "hud_scale", type = "track", val = 2, min=0.6,max=1.6,step=0.05, def = 1},     -- Slider: HUD size
 			{id = "hud_opacity", type = "track", val = 2, min=0.3,max=1,step=0.05, def = 0.9},   -- Slider: HUD opacity
 			{id = "hud_ind_scale", type = "track", val = 2, min=0.5,max=1.5,step=0.05, def = 0.8},  -- Slider: threat indicator size
@@ -129,16 +141,24 @@ function on_mcm_load()
 			{id = "noise_scale", type = "track", val = 2, min=0.5,max=3,step=0.1, def = 1},     -- Slider: noise radius multiplier
 			{id = "noise_handoff", type = "check", val = 1, def = true},                        -- Checkbox: AlifeTactics handoff
 			{id = "scent", type = "check", val = 1, def = true},                                -- Checkbox: scent system
+			{id = "scent_trail", type = "check", val = 1, def = true},                          -- Checkbox: mutants follow the blood trail
+			{id = "scent_trail_time", type = "track", val = 2, min=30,max=300,step=10, def = 90},  -- Slider: trail scent lifetime (s)
+			{id = "scent_trail_warn", type = "check", val = 1, def = true},                     -- Checkbox: warning message
+			{id = "scent_trail_sound", type = "check", val = 1, def = true},                    -- Checkbox: growl on pick-up
+			{id = "blood_decals", type = "check", val = 1, def = true},                         -- Checkbox: pools and footprints
 			{id = "glare", type = "check", val = 1, def = true},                                -- Checkbox: flashlight glare
 			{id = "adaptation", type = "check", val = 1, def = true},                           -- Checkbox: eye adaptation
 			{id = "community", type = "check", val = 1, def = true},                            -- Checkbox: faction perception
 			{id = "npc_nvg", type = "check", val = 1, def = true},                              -- Checkbox: NPC NVG system
 			{id = "takedown", type = "check", val = 1, def = true},                             -- Checkbox: silent takedowns
-			{id = "hide_corpse", type = "check", val = 1, def = true},                          -- Checkbox: corpse concealing
+			{id = "hide_corpse", type = "check", val = 1, def = true},                          -- Checkbox: corpse hiding
+			{id = "hide_corpse_key", type = "key_bind", val = 2, def = DIK_keys.DIK_K, text = "ui_mcm_stealth_hide_corpse_key"},  -- Hotkey: hold to hide a body
 			{id = "squad_weapon_warn", type = "check", val = 1, def = true},                    -- Checkbox: whole squad reacts to a drawn weapon
 			{id= "divider_d", type = "line" },
 			{id = "monster_alarm_radius", type = "track", val = 2, min=0,max=300,step=5, def = 150},  -- Slider: monster alarm radius (0 = off)
 			{id = "monster_alarm_dur", type = "track", val = 2, min=0,max=10000,step=500, def = 4000},  -- Slider: monster alarm duration
+			{id = "mutant_sound_dist", type = "track", val = 2, min=0,max=70,step=5, def = defaults.mutant_sound_dist},  -- Slider: mutant sound distance (0 = off)
+			{id = "mutant_sound_time", type = "track", val = 2, min=5,max=75,step=5, def = defaults.mutant_sound_time},  -- Slider: alert time after a mutant sound
 			{id = "squad_alert_range", type = "track", val = 2, min=0,max=500,step=10, def = 200},  -- Slider: squad alert range (0 = off)
 			{id = "squad_alert_dur", type = "track", val = 2, min=0,max=10000,step=500, def = 3000},  -- Slider: squad alert duration
 			{id = "at_disclosure_gate", type = "check", val = 1, def = true},                        -- Checkbox: AT hit-disclosure gate

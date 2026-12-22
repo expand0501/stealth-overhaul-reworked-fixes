@@ -1,20 +1,22 @@
-Stealth Overhaul Reworked 5.40 Fixed 0.2.1 by Expand
+Stealth Overhaul Reworked 5.42_fix1 by Expand
 
-The complete mod "Stealth Overhaul Reworked" 5.40 with fixes. Standalone: it replaces the original, do not use both.
+The complete mod "Stealth Overhaul Reworked" 5.42 with fixes. Standalone: it replaces the original, do not use both.
 
-Fixes:
-- NPCs with night vision never see worse than NPCs without it (NVG strength below 1 counts as 1, 0 = off).
-- "Hide corpses" now says what it does: other stalkers ignore the body; it stays visible and lootable.
-- Mutants smell a bleeding player only within 20-60 m, depending on the bleeding.
-- NPCs alerted by a noise look at the place it came from, not at you through walls.
-- Removed the option "Hostile-only footsteps", which did nothing (only hostile NPCs react, as before).
-- The stealth HUD no longer disappears when another mod cancels the player's death (e.g. Revival System).
+Changes compared with the original 5.42:
+- The HUD turns red only while an enemy sees you; enemies who are after you without seeing you are amber.
+- New MCM options for the stealth HUD: "Detection shown from (%)" (30) hides weak detection, "Ignore enemies busy
+  fighting" (on) hides enemies who fight someone else until they really see you. NPC detection is unchanged.
+- Mutant sounds alert NPCs only from nearby and for a shorter time. MCM: "Mutant sounds alert NPCs within (m)" (30),
+  "Alert after a mutant sound (s)" (20). Original: 70 m and up to 75 s.
+- Monster alarm: only mutants hostile to you raise it, and only stalkers who see the mutant or are within 30 m of it
+  react.
+- Without AlifeTactics: NPCs are no longer alerted by fights that are not theirs.
 - The log file and STATS telemetry are off by default (turn them on in MCM when you report a problem).
 
-Install: MO2, in place of Stealth Overhaul Reworked: disable it (and the patch "Stealth Overhaul Reworked Fixes",
-if you have it) and put this mod where it was. Load order and requirements are those of the original
-(README_original_5.40.md).
-Settings: MCM, page of Stealth Overhaul Reworked.
-Mid-playthrough: replacing Stealth Overhaul Reworked 5.40 with this mod is safe.
+Install: MO2, in place of Stealth Overhaul Reworked: disable it (and "Stealth Overhaul Reworked 5.40 Fixed", if you
+have it) and put this mod where it was. Load order and requirements are those of the original
+(README_original_5.42.md).
+Settings: MCM, page "Stealth".
+Mid-playthrough: replacing Stealth Overhaul Reworked 5.40 or 5.42 with this mod is safe.
 
 Based on Stealth Overhaul Reworked by Alex Rodriguez Leon (MIT licence, see LICENSE_Stealth_Overhaul_Reworked.txt).

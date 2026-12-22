@@ -12,6 +12,7 @@ local function object(id, kind, extra)
 	function o:object() return nil end
 	function o:get_luminocity() return 0.05 end
 	function o:best_enemy() return nil end
+	function o:best_danger() return nil end
 	function o:item_in_slot() return nil end
 	function o:get_total_weight() return 0 end
 	function o:has_info() return false end
@@ -37,7 +38,7 @@ local function step(npc, o)
 		level_weathers = { bLevelUnderground = false }, weather = {},
 		db = { actor = actor, storage = {} },
 		stealth_util = { is_hostile_to_actor = function() return false end },
-		stealth_nvg = { has_nvg = function(n) return n.nvg == true end },
+		stealth_scent = false, stealth_nvg = { has_nvg = function(n) return n.nvg == true end },
 		stealth_mcm = { get_config = function(k) return cfg[k] end },
 		stealth_log = LOG, RegisterScriptCallback = noop,
 	})
@@ -75,29 +76,14 @@ T.test("1: strength 0 at load keeps the saved NVG owners", function()
 	T.eq(nvg.stealth_nvg_ps[6], true)
 end)
 
-T.test("2: concealing a corpse suppresses the reaction and claims nothing else", function()
-	local tips, calls = {}, {}
-	local pos = { distance_to_sqr = function() return 1 end }
-	local vec = { set = function(v) return v end, sub = function(v) return v end, magnitude = function() return 1 end, mul = function(v) return v end }
-	local body = object(9, "stalker", { alive = function() return false end, character_name = function() return "x" end, pos = pos })
-	body.set_visible = function() calls[#calls + 1] = "set_visible" end
-	local now = 0
-	local td = T.load_script("stealth_takedown", {
-		AC_ID = 0, time_global = function() return now end, IsStalker = function(x) return x._kind == "stalker" end,
-		IsMoveState = function() return true end, vector = function() return vec end,
-		stealth_util = { alive = function(x) return x:alive() end }, stealth_log = LOG,
-		stealth_mcm = { get_config = function() return true end },
-		db = { actor = object(0, "stalker", { direction = function() return { dotproduct = function() return 1 end } end }), storage = {} },
-		level = { iterate_nearest = function(_, _, f) f(body) end }, alife = function() return { object = function() return {} end } end,
-		game = { translate_string = function(id) return "T:" .. id end },
-		news_manager = { send_tip = function(_, t) tips[#tips + 1] = t end },
-	})
-	for i = 1, 12 do now = i * 250; td.stealth_takedown_update() end
-	T.ok(td.is_corpse_hidden(body), "corpse not registered")
-	T.eq(#tips, 1) T.eq(tips[1], "T:ui_st_stealth_corpse_ignored")
-	T.eq(#calls, 0, "dead engine calls")
-	local saved = {} td.save_state(saved) td.load_state(saved)
-	T.ok(td.is_corpse_hidden(body), "lost after save and load")
+T.test("2: a hidden body stays hidden after a load, also one saved by 5.40, and only while the option is on", function()
+	local on = true
+	local td = T.load_script("stealth_takedown", { stealth_util = { alive = function() return false end }, stealth_log = LOG,
+		stealth_mcm = { get_config = function() return on end } })
+	td.load_state({ stealth_corpses = { [9] = { hidden = true, t = 1 } } })
+	T.ok(td.is_corpse_hidden(object(9, "stalker")), "lost")
+	on = false
+	T.ok(not td.is_corpse_hidden(object(9, "stalker")), "option off")
 end)
 
 T.test("9: the dead option is gone from the menu and the defaults", function()
@@ -143,6 +129,203 @@ T.test("5: the HUD survives a cancelled death", function()
 	T.eq(registered.actor_on_before_death, nil, "a cancellable death must not remove the HUD")
 	hud.deactivate_hud()
 	T.eq(registered.actor_on_net_destroy, 0)
+end)
+
+-- HUD model for one hostile; o: meter (threshold 100), enemy id, seen, cfg overrides
+local function hud(o)
+	local kind = o.monster and "monster" or "stalker"
+	local cfg = { hud_notice_min = 30, hud_ignore_busy = true, monster_alarm_radius = 0, monster_alarm_dur = 0 }
+	for k, v in pairs(o.cfg or {}) do cfg[k] = v end
+	local actor = object(0, "stalker")
+	local npc = object(5, kind, { get_enemy = function() return o.hunts and object(o.hunts, "stalker") or nil end, see = function() return o.seen == true end, visibility_threshold = function() return 100 end,
+		best_enemy = function() return o.enemy and object(o.enemy, "stalker") or nil end })
+	local ui = T.load_script("stealth_ui", {
+		time_global = function() return 100000 end, clamp = function(v, a, b) return math.max(a, math.min(b, v)) end,
+		IsStalker = function(x) return x._kind == "stalker" end, IsMonster = function(x) return x._kind == "monster" end, xr_combat_ignore = false, at_danger = false,
+		db = { actor = actor, storage = { [5] = { danger_flag = o.alert } } }, level = { object_by_id = function() return npc end },
+		stealth_util = { alive = function() return true end, is_hostile_to_actor = function() return true end },
+		stealth_noise = { online_npcs = { [5] = true }, is_suspect = function() return false end, remove_from_registry = noop },
+		visual_memory_manager = { vis_acc = { [5] = o.meter }, vis_last = {}, vis_decay = {}, alarm_boost = {} },
+		stealth_mcm = { get_config = function(k) return cfg[k] end }, stealth_log = LOG, RegisterScriptCallback = noop,
+	})
+	ui.on_game_start()
+	ui.stealth_ui_update()
+	return ui.status, ui.threats[5] ~= nil
+end
+
+local function check(o, status, arc)
+	local s, a = hud(o)
+	T.eq(s, status, "status") T.eq(a, arc, "arc")
+end
+
+T.test("HUD: weak detection stays hidden up to the MCM threshold", function()
+	check({ meter = 29 }, 0, false)
+	check({ meter = 30 }, 1, true)
+	check({ meter = 12, cfg = { hud_notice_min = 5 } }, 1, true)
+	check({ meter = 0, cfg = { hud_notice_min = 5 } }, 0, false)
+end)
+
+T.test("HUD: a hostile fighting someone else shows only when he sees or searches", function()
+	check({ meter = 80, enemy = 7 }, 0, false)
+	check({ meter = 80, enemy = 7, cfg = { hud_ignore_busy = false } }, 1, true)
+	check({ meter = 80, enemy = 7, alert = true }, 2, true)
+	check({ meter = 80, enemy = 7, seen = true }, 3, true)
+	check({ meter = 80, enemy = 0 }, 2, true)   -- after the player without seeing him: amber
+	check({ meter = 0, enemy = 0, seen = true }, 3, true)
+end)
+
+T.test("HUD: a mutant counts only while it hunts the player, not when it remembers him", function()
+	check({ monster = true, meter = 0, enemy = 0 }, 0, false)
+	check({ monster = true, meter = 0, enemy = 0, hunts = 0 }, 2, true)
+	check({ monster = true, meter = 0, seen = true }, 3, true)
+end)
+
+T.test("4: monster alarm: hostile mutants only, once per 10 s each", function()
+	local now, sees, hostile, alarms = 100000, true, true, 0
+	local actor = object(0, "stalker")
+	local dog = object(7, "monster", { see = function() return sees end, get_enemy = noop, visibility_threshold = function() return 100 end })
+	local ui = T.load_script("stealth_ui", {
+		time_global = function() return now end, clamp = function(v, a, b) return math.max(a, math.min(b, v)) end,
+		IsStalker = function() return false end, IsMonster = function() return true end, xr_combat_ignore = false,
+		db = { actor = actor, storage = {} }, level = { object_by_id = function() return dog end }, nearest_hostile = false,
+		stealth_util = { alive = function() return true end, is_hostile_to_actor = function() return hostile end },
+		stealth_noise = { online_npcs = { [7] = true }, is_suspect = function() return false end, alarm_nearby = function() alarms = alarms + 1 end },
+		visual_memory_manager = { vis_acc = {}, vis_last = {}, alarm_boost = {} },
+		stealth_mcm = { get_config = function(k) return k == "hud_ignore_busy" or 50 end }, stealth_log = LOG, RegisterScriptCallback = noop,
+	})
+	ui.on_game_start()
+	local function look(t, s) now, sees = t, s; ui.stealth_ui_update() end
+	hostile = false; look(100000, true) T.eq(alarms, 0, "neutral mutant")
+	hostile = true; look(101000, true) T.eq(alarms, 1, "first sight")
+	look(102000, false) look(103000, true) T.eq(alarms, 1, "cooldown")
+	look(111000, false) look(112000, true) T.eq(alarms, 2, "after the cooldown")
+end)
+
+T.test("4: monster alarm reaches only stalkers near the mutant or seeing it", function()
+	local function alarmed(dist, sees, radius)
+		local boost = {}
+		local npc = object(5, "stalker", { see = function() return sees end, character_name = function() return "x" end })
+		local noise = T.load_script("stealth_noise", {
+			AC_ID = 0, time_global = function() return 100000 end, IsStalker = function(x) return x._kind == "stalker" end,
+			IsWounded = function() return true end, character_community = function() return "bandit" end,
+			stealth_util = { alive = function() return true end, is_hostile_to_actor = function() return true end },
+			level = { object_by_id = function() return npc end }, visual_memory_manager = { alarm_boost = boost },
+			xr_combat_ignore = false, stealth_log = LOG, db = { storage = { [5] = {} } }, stealth_noise = { online_npcs = { [5] = true } },
+		})
+		noise.alarm_nearby(object(7, "monster", { pos = { distance_to_sqr = function() return dist * dist end } }), radius, 4000)
+		return boost[5] ~= nil
+	end
+	T.eq(alarmed(29, false, 150), true, "close")
+	T.eq(alarmed(31, false, 150), false, "far, unseen")
+	T.eq(alarmed(100, true, 150), true, "far, seen")
+	T.eq(alarmed(160, true, 150), false, "outside the radius")
+	T.eq(alarmed(29, false, 20), false, "small radius is the limit")
+end)
+
+-- The real xr_danger with its callbacks; world.* is what the engine reports
+local ENEMY_SOUND, ATTACKED, ATTACK_SOUND = 7, 5, 1
+local function danger_world(o)
+	local w = { now = 100000, dist = 20, heard = 100000, type = ENEMY_SOUND, kind = "monster", relation = 2 }
+	for k, v in pairs(o or {}) do w[k] = v end
+	local cb, st = {}, {}
+	local cfg = { mutant_sound_dist = w.cfg_dist or 30, mutant_sound_time = w.cfg_time or 20 }
+	local rows = { entity_attacked = "50000", enemy_sound = "75000", attacked = "50000", attack_sound = "50000" }
+	local radius = { entity_attacked = "15625", enemy_sound = "15625", attacked = "15625", attack_sound = "8855" }
+	local source = object(7, w.kind)
+	local danger = { type = function() return w.type end, time = function() return w.heard end, object = function() return source end,
+		dependent_object = function() return nil end, position = function() return { distance_to_sqr = function() return w.dist * w.dist end } end }
+	local npc = object(5, "stalker", { best_danger = function() return danger end, see = function() return w.sees == true end,
+		relation = function() return w.relation end })
+	w.xr = T.load_script("xr_danger", {
+		AC_ID = 0, time_global = function() return w.now end, vec_set = function(p) return p end,
+		vector = function() return { set = function(_, p) return p end } end,
+		danger_object = { bullet_ricochet = 0, attack_sound = 1, entity_attacked = 2, entity_death = 3, entity_corpse = 4, attacked = 5, grenade = 6, enemy_sound = 7 },
+		ini_file = function() return {} end,
+		utils_data = { collect_section = function(_, s) return s:find("inertion") and rows or radius end },
+		class = function() return noop end,
+		IsStalker = function(x) return x._kind == "stalker" end, IsMonster = function(x) return x._kind == "monster" end,
+		IsWounded = function() return false end, character_community = function() return "stalker" end,
+		db = { actor = object(0, "stalker"), storage = { [5] = st, [7] = { object = source } } }, stealth_log = false, xr_danger = false,
+		xr_combat_ignore = { ignore_enemy_by_overrides = function() return false end, is_enemy = function() return true end,
+			is_peaceful_npc = false, npc_in_safe_zone = false },
+		xr_logic = { parse_condlist = function(_, _, _, v) return v end, pick_section_from_condlist = function(_, _, v) return v end },
+		xr_wounded = { is_heavy_wounded_by_id = function() return false end }, xrs_kill_wounded = false,
+		xr_corpse_detection = { is_under_corpse_detection = function() return false end },
+		xr_help_wounded = { is_under_help_wounded = function() return false end },
+		SendScriptCallback = function(n, ...) cb[n](...) end,
+		stealth_mcm = { get_config = function(k) return cfg[k] end }, at_danger = w.at or false,
+		RegisterScriptCallback = function(n, f) cb[n] = f end,
+	})
+	w.xr.on_game_start()
+	w.cb, w.npc, w.st = cb, npc, st
+	-- One evaluation as AlifeTactics and this mod do it: verdict -> callback -> danger_flag
+	function w.eval(verdict)
+		local flags = { ret_value = true }
+		cb.npc_on_eval_danger(npc, flags)
+		local r = flags.ret_value and verdict ~= false
+		st.danger_flag = r
+		return r
+	end
+	return w
+end
+
+T.test("6: mutant sounds alert only from nearby and for a limited time", function()
+	T.eq(danger_world({ dist = 29 }).eval(), true, "near")
+	T.eq(danger_world({ dist = 31 }).eval(), false, "far")
+	T.eq(danger_world({ now = 119000 }).eval(), true, "19 s")
+	T.eq(danger_world({ now = 121000 }).eval(), false, "21 s")
+	T.eq(danger_world({ dist = 1, cfg_dist = 0 }).eval(), false, "0 = off")
+	T.eq(danger_world({ dist = 69, now = 174000, cfg_dist = 70, cfg_time = 75 }).eval(), true, "70 / 75 = unlimited")
+	T.eq(danger_world({ dist = 69, now = 121000, cfg_dist = 70 }).eval(), false, "time alone")
+	T.eq(danger_world({ dist = 60, sees = true }).eval(), true, "seen mutant")
+	T.eq(danger_world({ dist = 60, kind = "stalker" }).eval(), true, "stalker or zombied")
+	T.eq(danger_world({ heard = false }).eval(), true, "engine time missing")
+end)
+
+T.test("6: a far mutant sound ends no other alert", function()
+	local w = danger_world({ type = ATTACKED })
+	T.eq(w.eval(), true)
+	w.type, w.dist, w.now, w.heard = ENEMY_SOUND, 60, 140000, 140000
+	T.eq(w.eval(), true, "attacked 40 s ago")
+	w.now, w.heard = 151000, 151000
+	T.eq(w.eval(), false, "that alert is over")
+	w = danger_world({ type = ATTACKED })
+	w.eval(false)                                   -- the scheme did not take that danger seriously
+	w.type, w.dist = ENEMY_SOUND, 60
+	T.eq(w.eval(), false, "ignored danger holds nothing")
+	w = danger_world({ dist = 20 })
+	w.eval()
+	w.dist, w.now, w.heard = 60, 110000, 110000
+	T.eq(w.eval(), true, "closer sound 10 s ago")
+	w.now = 121000
+	T.eq(w.eval(), false, "closer sound 21 s ago")
+	w = danger_world({ dist = 60 })
+	w.cb.npc_on_hear_callback(w.npc, 7, "WPN_shoot", 50 * 50, 1, {})
+	T.eq(w.eval(), true, "enemy shot heard")
+	w = danger_world({ dist = 60, relation = 1 })
+	w.cb.npc_on_hear_callback(w.npc, 7, "WPN_shoot", 50 * 50, 1, {})
+	T.eq(w.eval(), false, "neutral shot")
+end)
+
+T.test("6: script alarms are kept, with and without AlifeTactics", function()
+	local w = danger_world({ dist = 60 })
+	w.xr.set_script_danger(w.npc, 7000, nil, {})
+	T.eq(w.eval(), true, "own stamp")
+	w.now, w.heard = 108000, 108000
+	T.eq(w.eval(), false, "own stamp over")
+	T.eq(danger_world({ dist = 60, at = { get_script_danger = function() return "solid" end } }).eval(), true, "AT stamp")
+	T.eq(danger_world({ dist = 60, at = { get_script_danger = function() return nil end } }).eval(), false, "no AT stamp")
+end)
+
+T.test("5 and 6: the mod's own evaluator (no AlifeTactics)", function()
+	local function verdict(o)
+		local w = danger_world(o)
+		return w.xr.evaluator_danger.evaluate({ object = w.npc, a = {} })
+	end
+	T.eq(verdict({ type = 2, kind = "stalker", relation = 1 }), false, "neutral fight")
+	T.eq(verdict({ type = 2, kind = "stalker", relation = 2 }), true, "enemy")
+	T.eq(verdict({ dist = 20 }), true, "near mutant sound")
+	T.eq(verdict({ dist = 40 }), false, "far mutant sound")
 end)
 
 return T.run()

@@ -100,7 +100,7 @@
 		<text>Visibilidad nocturna</text>
 	</string>
 	<string id="ui_mcm_stealth_nvg_val_desc">
-		<text>Vision nocturna de los NPC con NVG (stalkers de rango alto, marcados con un punto visible de noche). 1 = ven igual que los NPC sin NVG; cuanto mas alto, mejor te ven en la oscuridad. Los valores inferiores a 1 cuentan como 1, "0" desactiva el sistema NVG. \n \n Predeterminado: 1,0</text>
+		<text>Visión nocturna de los NPC con visor nocturno (stalkers de rango alto, marcados de noche con un punto visible). 1 = ven igual que los NPC sin visor; cuanto más alto, mejor te ven en la oscuridad. Los valores por debajo de 1 cuentan como 1; "0" desactiva el sistema. \n \n Por defecto: 1,0</text>
 	</string>
 
 	<string id="ui_mcm_stealth_npc_flash">
@@ -197,11 +197,42 @@
 		<text>Los mutantes detectan mas rapido a un actor que sangra. Pueden oler la sangre.</text>
 	</string>
 
+	<string id="ui_mcm_stealth_scent_trail">
+		<text>Rastreo del rastro de sangre</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_trail_desc">
+		<text>Requiere Olor a sangre. Mientras sangras dejas un rastro de olor. Un mutante hostil que se cruce con él lo sigue hacia ti, con su manada: corre si el rastro es fresco, camina si es antiguo y se acerca sigilosamente cuando está cerca. Perros y chupasangres lo huelen desde más lejos (más aún de noche); snorks, zombis, burers y controladores solo desde más cerca; las ratas lo ignoran. Cuando se acaba el olor, olfatea los alrededores un rato. El rastro se desvanece con el tiempo, la lluvia lo borra antes, el agua profunda lo corta y huele menos cuando dejas de sangrar. Un mutante hambriento puede dejarlo por un cadáver reciente.</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_trail_time">
+		<text>Duración del rastro de sangre (s)</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_trail_time_desc">
+		<text>Cuántos segundos conserva su olor cada punto del rastro de sangre (menos con lluvia).</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_trail_warn">
+		<text>Aviso de rastro de sangre</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_trail_warn_desc">
+		<text>Muestra un mensaje cuando un mutante o una manada sigue tu rastro de sangre (como mucho uno por minuto).</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_trail_sound">
+		<text>Gruñido en el rastro</text>
+	</string>
+	<string id="ui_mcm_stealth_scent_trail_sound_desc">
+		<text>El mutante que encuentra tu rastro de sangre gruñe, así puedes oír que viene.</text>
+	</string>
+	<string id="ui_mcm_stealth_blood_decals">
+		<text>Charcos y huellas de sangre</text>
+	</string>
+	<string id="ui_mcm_stealth_blood_decals_desc">
+		<text>Si te quedas quieto sangrando se forma un charco de sangre que crece, y al pisar sangre (tuya o de un cadáver reciente) dejas huellas sangrientas durante unos pasos. Las huellas dejan un olor débil. Requiere los Modded Exes: sin ellos no se dibuja nada y el rastro de olor funciona igual.</text>
+	</string>
+
 	<string id="ui_mcm_stealth_glare">
 		<text>Deslumbramiento por linterna</text>
 	</string>
 	<string id="ui_mcm_stealth_glare_desc">
-		<text>Apuntar con la linterna directamente a la cara de un NPC lo deslumbra (su vision empeora), pero la luz delata tu posicion.</text>
+		<text>Apuntar con la linterna directamente a la cara de un NPC a 25 m o menos lo deslumbra (su vision empeora), pero la luz delata tu posicion: queda en sospecha.</text>
 	</string>
 
 	<string id="ui_mcm_stealth_adaptation">
@@ -233,10 +264,37 @@
 	</string>
 
 	<string id="ui_mcm_stealth_hide_corpse">
-		<text>Ocultar cadaveres a los NPC</text>
+		<text>Ocultar cadaveres</text>
 	</string>
 	<string id="ui_mcm_stealth_hide_corpse_desc">
-		<text>Agachate a menos de 2 m de un cadaver y miralo durante 1,5 segundos: los demas stalkers dejaran de reaccionar ante el. El cuerpo sigue visible y se puede saquear.</text>
+		<text>Agáchate junto a un cuerpo, míralo y mantén la tecla de ocultar 3 segundos (un stalker hostil que te vea lo interrumpe). El cuerpo se queda donde está y se puede saquear; arrástralo antes a un sitio oscuro con la tecla de usar. Los NPC ignoran un cuerpo oculto hasta que uno pasa a su lado o lo ilumina con la linterna, o hasta que el cuerpo se mueve.</text>
+	</string>
+	<string id="ui_mcm_stealth_hide_corpse_key">
+		<text>Tecla para ocultar cuerpos</text>
+	</string>
+	<string id="ui_mcm_stealth_hide_corpse_key_desc">
+		<text>Tecla que hay que mantener (agachado, mirando un cuerpo) para ocultarlo. Por defecto K. Ponla a 0 en el MCM para desactivarla.</text>
+	</string>
+	<string id="st_stealth_corpse_hiding">
+		<text>Ocultando el cuerpo</text>
+	</string>
+	<string id="st_stealth_corpse_hidden">
+		<text>Cuerpo oculto</text>
+	</string>
+	<string id="st_stealth_corpse_interrupted">
+		<text>Te han visto: ocultación interrumpida</text>
+	</string>
+	<string id="st_stealth_corpse_uncovered">
+		<text>El cuerpo ya no está oculto</text>
+	</string>
+	<string id="st_stealth_corpse_found">
+		<text>Alguien ha encontrado un cuerpo oculto</text>
+	</string>
+	<string id="st_stealth_scent_warn">
+		<text>Algo ha olido tu sangre...</text>
+	</string>
+	<string id="st_stealth_scent_warn_pack">
+		<text>Una manada ha olido tu sangre...</text>
 	</string>
 
 	<string id="ui_mcm_stealth_squad_weapon_warn">
@@ -250,7 +308,7 @@
 		<text>Radio de alarma de monstruos</text>
 	</string>
 	<string id="ui_mcm_stealth_monster_alarm_radius_desc">
-		<text>Cuando un monstruo te ve, alerta a los stalkers cercanos dentro de este radio. "0" desactiva esta alarma.</text>
+		<text>Cuando un mutante hostil te ve, alerta a los stalkers hostiles dentro de este radio que lo ven o están a menos de 30 m de él (como máximo una vez cada 10 segundos por mutante). "0" desactiva esta alarma.</text>
 	</string>
 
 	<string id="ui_mcm_stealth_monster_alarm_dur">
@@ -321,7 +379,31 @@
 		<text>Indicadores de amenaza</text>
 	</string>
 	<string id="ui_mcm_stealth_hud_indicators_desc">
-		<text>Arcos alrededor de la mira que apuntan a cada NPC hostil que te está notando. El arco se llena a medida que sube su detección: blanco = te nota, ámbar = te busca, rojo = te ve.</text>
+		<text>Arcos alrededor de la mira que apuntan a cada NPC hostil que te está notando. El arco se llena a medida que sube su detección: blanco = te nota, ámbar = te busca o te persigue sin verte, rojo = te ve.</text>
+	</string>
+	<string id="ui_mcm_stealth_mutant_sound_dist">
+		<text>Sonidos de mutantes alertan hasta (m)</text>
+	</string>
+	<string id="ui_mcm_stealth_mutant_sound_dist_desc">
+		<text>Los NPC se ponen en alerta cuando oyen a un mutante hostil dentro de esta distancia (metros), incluso tras una pared. "0" = los sonidos de mutantes nunca los alertan. Siguen reaccionando a los mutantes que ven y a los ataques.</text>
+	</string>
+	<string id="ui_mcm_stealth_mutant_sound_time">
+		<text>Alerta tras un sonido de mutante (s)</text>
+	</string>
+	<string id="ui_mcm_stealth_mutant_sound_time_desc">
+		<text>Cuántos segundos siguen en alerta los NPC tras el último sonido de un mutante hostil. Cada sonido nuevo dentro de la distancia anterior reinicia el tiempo. Más bajo = los campamentos se calman antes. Sin efecto si esa distancia es "0".</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_notice_min">
+		<text>Mostrar detección desde (%)</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_notice_min_desc">
+		<text>Cuánto debe subir la detección de un enemigo para que el HUD la muestre (arco blanco y estado de sospecha). Más alto: menos avisos por vistazos breves, pero más tardíos. Solo cambia el HUD, no cómo te detectan los NPC.</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_ignore_busy">
+		<text>Ignorar enemigos en combate</text>
+	</string>
+	<string id="ui_mcm_stealth_hud_ignore_busy_desc">
+		<text>Activado: un enemigo que lucha contra otro no se muestra como si te estuviera notando hasta que te ve de verdad, así que el aviso puede llegar tarde. Desactivado: se muestran todos los enemigos que te están notando. Solo cambia el HUD.</text>
 	</string>
 	<string id="ui_mcm_stealth_hud_scale">
 		<text>Tamaño de la HUD</text>
@@ -370,10 +452,6 @@
 	</string>
 	<string id="ui_st_stealth_hud_compromised">
 		<text>DESCUBIERTO</text>
-	</string>
-
-	<string id="ui_st_stealth_corpse_ignored">
-		<text>Los demas stalkers ignoraran este cadaver</text>
 	</string>
 
 </string_table>

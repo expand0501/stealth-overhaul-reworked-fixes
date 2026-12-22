@@ -1,5 +1,30 @@
 # Changelog
 
+## 5.42_fix1
+
+- Now based on the original 5.42 (was 5.40) and named after it: <original version>_fix<number>. 5.42 brings among other
+  things the blood trail that mutants follow, visible blood, and hiding bodies by holding a key (default K).
+- The 0.1.0-0.2.1 fixes for NVG strength, blood scent, noise alerts and the HUD after a cancelled death are part of the
+  original since 5.41-5.42; its versions are used. Corpse concealing: the original's new mechanic replaces ours.
+- Kept from the fork: log options off by default, and everything under 0.3.0 below.
+- SEARCHING (amber) follows 5.42: a danger counts only when it comes from the player; plus enemies after him unseen.
+
+## 0.3.0 (never delivered, first shipped in 5.42_fix1)
+
+- New MCM option "Detection shown from (%)" (default 30): the white arc and SUSPICIOUS appear only from this detection
+  level. Before: arc from 3 %, status from 12 %, both fixed.
+- New MCM option "Ignore enemies busy fighting" (default on): a hostile fighting someone else is not shown as noticing
+  the player until he really sees them. Both options change only the HUD, not detection.
+- HUD: red and COMPROMISED only while an enemy sees the player (plus the 2.5 s hold). An enemy after the player without
+  seeing him is amber (SEARCHING); a mutant counts only while it hunts him, not when it merely remembers him.
+- Mutant sounds: NPCs are alerted only by a hostile mutant heard within "Mutant sounds alert NPCs within (m)" (new MCM
+  option, 0-70, default 30) and for "Alert after a mutant sound (s)" (new, 5-75, default 20). Before: 70 m, up to 75 s.
+  Works with and without AlifeTactics. Seen mutants, hits, gunshots, corpses and script alarms are not affected.
+- Monster alarm: raised only by mutants hostile to the player, at most once per 10 s each; only stalkers who see the
+  mutant or are within 30 m of it react.
+- Without AlifeTactics: NPCs are no longer put in danger by fights of NPCs or mutants that are not their enemies.
+- The log line "HUD status" names the ID and distance of the NPC with the strongest shown meter.
+
 ## 0.2.1
 
 - The stealth HUD no longer disappears for good when another mod cancels the player's death (Revival System, the

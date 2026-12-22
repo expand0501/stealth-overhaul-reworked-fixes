@@ -1,31 +1,35 @@
-# Stealth Overhaul Reworked 5.40 Fixed (folder: stealth-overhaul-reworked-fixes)
+# Stealth Overhaul Reworked 5.42, fixed (folder: stealth-overhaul-reworked-fixes)
 
-Goal: the complete third-party mod Stealth Overhaul Reworked 5.40 (MIT licence) with fixes, shipped standalone (since 0.2.0; 0.1.0 was a patch, never shipped). Review with the evidence and the
-state of every finding: workspace root `docs\reviews\2026-12-17-stealth-overhaul-reworked.md`.
+Goal: the complete third-party mod Stealth Overhaul Reworked 5.42 (MIT licence) with our fixes, shipped standalone.
+Findings and their state: workspace root `docs\reviews\2026-12-22-stealth-overhaul-open-findings.md`.
 
 ## Decisions
 
-- Ships every game file of 5.40 (from the installed `Stealth_Overhaul_Reworked-0.5.40`, same as the archive), converted to CRLF; the original readme as `src\README_original_5.40.md`. Left out: the promo PNG under `textures\` and `MODDB_DESCRIPTION.md`.
-- Six scripts and the three `ui_st_stealth.xml` files carry the review fixes: the main changes sit inside local
-  functions (`evaluate_visible`, `investigate`), so a runtime patch can't reach them. The first commit holds the
-  unmodified 5.40 files: `git diff fb60623 -- src/gamedata` shows every change.
-- **Only for 5.40.** When the original mod is updated, compare its new files with the first commit and redo the edits.
-- NVG strength (**MCM** of the original, 0-3, default 1): 0 = off, below 1 counts as 1 (**fixed**), above 1 = owners
-  see better at night. At 1 owners see no better than others.
-- Corpse concealing (**MCM** of the original, default on): only stops NPC reactions; the texts now say so. No real
-  hiding: it would need a new mechanism and a key press.
-- Noise and monster-alarm stamps pass no object id, so NPCs look at the place of the noise (AlifeTactics and the
-  mod's own danger scheme alike).
-- "Hostile-only footsteps" removed from MCM: it did nothing; only hostile NPCs react, as before.
+- Versions are `<original version>_fix<n>`, zip `Stealth_Overhaul_Reworked_5.42_fix1_by_Expand` (Expand, 2026-12-22). `bump.ps1`
+  takes only numeric versions: change `mod.json` and its `versionFiles` by hand, then run `release.ps1`.
+- Ships every game file of 5.42 (`D:\Gamma Files\Mods\Stealth_Overhaul_Reworked_v5.42`), text files as CRLF; the original
+  readme as `src\README_original_5.42.md`. Left out: the promo PNG under `textures\`.
+- Our edits: `stealth_ui`, `stealth_hud`, `stealth_noise`, `stealth_mcm`, `stealth_log`, `xr_danger` and the three
+  `ui_st_stealth.xml`. See them by comparing `src\gamedata` with the original folder (ignore line endings).
+- For a new original version: three-way merge (old original, new original, `src`), not a copy over it.
+- 5.41-5.42 took over our 0.1.0-0.2.1 fixes; those files are the original's.
+- HUD "noticing" display (0.3.0, both **MCM**, display only): `hud_notice_min` (5-90 %, default 30) for white arc and
+  status; `hud_ignore_busy` (default on) hides hostiles whose best enemy is someone else, unless they see or search.
+- HUD red = seen only; after the player without sight = amber; mutants use `get_enemy()` (0.3.0, **fixed**).
+- Mutant sounds (0.3.0, both **MCM**): `mutant_sound_dist` (0-70 m, default 30; 0 = never, 70 = old behaviour),
+  `mutant_sound_time` (5-75 s, default 20; 75 = old). A veto in `xr_danger.script` `on_eval_danger` on
+  `npc_on_eval_danger`, which AlifeTactics sends too. The engine ranks enemy sounds above all other dangers, so the veto
+  waits while an earlier alert (hit, corpse, gunshot, closer mutant, script stamp) still runs.
+- Monster alarm (0.3.0): hostile mutants only, stalkers within 30 m or seeing it (**fixed**);
+  the MCM radius stays the outer limit. The 10 s cooldown per mutant is the original's.
 
 ## Dependencies and conflicts
 
-- Replaces Stealth Overhaul Reworked 5.40 (and the old live-link patch): disable those. Otherwise the original's requirements and load order.
+- Replaces Stealth Overhaul Reworked (any version) and "5.40 Fixed": disable those. Otherwise the original's requirements and load order.
 - MCM `logging` and `log_stats` default off (release rule); in the original they were on.
 
 ## Related installed mods
 
-- Stealth_Overhaul_Reworked-0.5.40: the patched mod.
 - AlifeTactics-1.2.1: `at_danger.script` replaces `xr_danger.set_script_danger` and reads the stamps.
 - Arena Reforged 1.3.8: wraps `set_script_danger`, passes all arguments on.
 - Atmospherics 2.69 RC8.2: ships `visual_memory_manager.script`, must lose to this mod.
@@ -37,7 +41,10 @@ state of every finding: workspace root `docs\reviews\2026-12-17-stealth-overhaul
 ## Open items
 
 - Not tested in game.
-- Review findings 3, 4, 6, 7, 11-13 and the low ones are not fixed (5 fixed in 0.2.1). Package review of 0.2.0 with
+- Report (Rostok, new game): white HUD from zombied stalkers fighting guards, several buildings away. Cause unknown: the
+  meter fills only after the engine's sight ray passes. Get the "HUD status" log line with `hud_ignore_busy` off, threshold 5.
+- Open findings: workspace root `docs\reviews\2026-12-22-stealth-overhaul-open-findings.md` (5.42 numbering). Package review of 0.2.0 with
   findings A-D: `docs\reviews\2026-12-17-package-0.2.0.md`.
+- The 5.42 archive holds no licence file; ours is the one of 5.40 (MIT). Check with the author before publishing.
 - Publishing: full copy of another author's mod (MIT), no GitHub repository yet (ask Expand). `src\` files are MIT (their
   licence file ships with them); `LICENSE` covers only Expand's own work.
