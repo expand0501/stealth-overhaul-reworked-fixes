@@ -5,11 +5,11 @@ Findings and their state: workspace root `docs\reviews\2026-12-22-stealth-overha
 
 ## Decisions
 
-- Versions are `<original version>_fix<n>`, zip `Stealth_Overhaul_Reworked_5.42_fix1_by_Expand` (Expand, 2026-12-22). `bump.ps1`
+- Versions are `<original version>_fix<n>`, zip `Stealth_Overhaul_Reworked_5.42_fix<n>_by_Expand` (Expand, 2026-12-22). `bump.ps1`
   takes only numeric versions: change `mod.json` and its `versionFiles` by hand, then run `release.ps1`.
 - Ships every game file of 5.42 (`D:\Gamma Files\Mods\Stealth_Overhaul_Reworked_v5.42`), text files as CRLF; the original
   readme as `src\README_original_5.42.md`. Left out: the promo PNG under `textures\`.
-- Our edits: `stealth_ui`, `stealth_hud`, `stealth_noise`, `stealth_mcm`, `stealth_log`, `xr_danger` and the three
+- Our edits: `stealth_ui`, `stealth_hud`, `stealth_noise`, `stealth_mcm`, `stealth_log`, `stealth_compat`, `xr_danger` and the three
   `ui_st_stealth.xml`. See them by comparing `src\gamedata` with the original folder (ignore line endings).
 - For a new original version: three-way merge (old original, new original, `src`), not a copy over it.
 - 5.41-5.42 took over our 0.1.0-0.2.1 fixes; those files are the original's.
@@ -19,7 +19,10 @@ Findings and their state: workspace root `docs\reviews\2026-12-22-stealth-overha
 - Mutant sounds (0.3.0, both **MCM**): `mutant_sound_dist` (0-70 m, default 30; 0 = never, 70 = old behaviour),
   `mutant_sound_time` (5-75 s, default 20; 75 = old). A veto in `xr_danger.script` `on_eval_danger` on
   `npc_on_eval_danger`, which AlifeTactics sends too. The engine ranks enemy sounds above all other dangers, so the veto
-  waits while an earlier alert (hit, corpse, gunshot, closer mutant, script stamp) still runs.
+  waits while an earlier alert (hit, corpse, gunshot, closer mutant, script stamp) still runs. Hurt mutants
+  (`entity_attacked`) follow the same limits (fix2). Hits and enemy gunfire hidden behind a mutant sound are remembered
+  in handlers of our own (`remember_hit`, `remember_gunfire`); a corpse is not (known limit).
+- Danger config rows can be condlists: read them with `row_number` in `xr_danger.script`, never with `tonumber` (fix2).
 - Monster alarm (0.3.0): hostile mutants only, stalkers within 30 m or seeing it (**fixed**);
   the MCM radius stays the outer limit. The 10 s cooldown per mutant is the original's.
 
@@ -31,6 +34,9 @@ Findings and their state: workspace root `docs\reviews\2026-12-22-stealth-overha
 ## Related installed mods
 
 - AlifeTactics-1.2.1: `at_danger.script` replaces `xr_danger.set_script_danger` and reads the stamps.
+- Useful Idiots 1.4.10 (base GAMMA, on in both profiles): its unlocalizer and `illish\patches\` replace `xr_danger`'s
+  `is_danger`, `npc_on_hit_callback` (empty), `npc_on_hear_callback` (skipped during a danger) and
+  `xr_combat_ignore.is_enemy`; `mod_xr_danger_z_idiots.ltx` makes the `danger_inertion` rows condlists.
 - Arena Reforged 1.3.8: wraps `set_script_danger`, passes all arguments on.
 - Atmospherics 2.69 RC8.2: ships `visual_memory_manager.script`, must lose to this mod.
 
@@ -44,7 +50,8 @@ Findings and their state: workspace root `docs\reviews\2026-12-22-stealth-overha
 - Report (Rostok, new game): white HUD from zombied stalkers fighting guards, several buildings away. Cause unknown: the
   meter fills only after the engine's sight ray passes. Get the "HUD status" log line with `hud_ignore_busy` off, threshold 5.
 - Open findings: workspace root `docs\reviews\2026-12-22-stealth-overhaul-open-findings.md` (5.42 numbering). Package review of 0.2.0 with
-  findings A-D: `docs\reviews\2026-12-17-package-0.2.0.md`.
+  findings A-D: `docs\reviews\2026-12-17-package-0.2.0.md`; of 5.42_fix1: `docs\reviews\2026-12-22-package-5.42_fix1.md`
+  (its findings 1-6 are fixed in fix2).
 - The 5.42 archive holds no licence file; ours is the one of 5.40 (MIT). Check with the author before publishing.
 - Publishing: full copy of another author's mod (MIT), no GitHub repository yet (ask Expand). `src\` files are MIT (their
   licence file ships with them); `LICENSE` covers only Expand's own work.

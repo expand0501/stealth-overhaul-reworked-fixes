@@ -229,8 +229,8 @@ local function danger_world(o)
 	for k, v in pairs(o or {}) do w[k] = v end
 	local cb, st = {}, {}
 	local cfg = { mutant_sound_dist = w.cfg_dist or 30, mutant_sound_time = w.cfg_time or 20 }
-	local rows = { entity_attacked = "50000", enemy_sound = "75000", attacked = "50000", attack_sound = "50000" }
-	local radius = { entity_attacked = "15625", enemy_sound = "15625", attacked = "15625", attack_sound = "8855" }
+	local rows = w.rows or { entity_attacked = "50000", enemy_sound = "75000", attacked = "50000", attack_sound = "50000" }
+	local radius = { bullet_ricochet = "10625", entity_attacked = "15625", enemy_sound = "15625", attacked = "15625", attack_sound = "8855" }
 	local source = object(7, w.kind)
 	local danger = { type = function() return w.type end, time = function() return w.heard end, object = function() return source end,
 		dependent_object = function() return nil end, position = function() return { distance_to_sqr = function() return w.dist * w.dist end } end }
@@ -248,14 +248,19 @@ local function danger_world(o)
 		db = { actor = object(0, "stalker"), storage = { [5] = st, [7] = { object = source } } }, stealth_log = false, xr_danger = false,
 		xr_combat_ignore = { ignore_enemy_by_overrides = function() return false end, is_enemy = function() return true end,
 			is_peaceful_npc = false, npc_in_safe_zone = false },
-		xr_logic = { parse_condlist = function(_, _, _, v) return v end, pick_section_from_condlist = function(_, _, v) return v end },
+		-- no condition holds: the value after the last comma
+		xr_logic = { parse_condlist = function(_, _, _, v) return { v } end, pick_section_from_condlist = function(_, _, l) return l[1]:match("([^,%s]+)%s*$") end },
 		xr_wounded = { is_heavy_wounded_by_id = function() return false end }, xrs_kill_wounded = false,
 		xr_corpse_detection = { is_under_corpse_detection = function() return false end },
 		xr_help_wounded = { is_under_help_wounded = function() return false end },
 		SendScriptCallback = function(n, ...) cb[n](...) end,
 		stealth_mcm = { get_config = function(k) return cfg[k] end }, at_danger = w.at or false,
-		RegisterScriptCallback = function(n, f) cb[n] = f end,
+		RegisterScriptCallback = function(n, f)
+			local before = cb[n]
+			cb[n] = before and function(...) before(...) f(...) end or f
+		end,
 	})
+	if w.idiots then w.xr.set_script_danger = noop end   -- its empty hit callback: no stamp
 	w.xr.on_game_start()
 	w.cb, w.npc, w.st = cb, npc, st
 	-- One evaluation as AlifeTactics and this mod do it: verdict -> callback -> danger_flag
@@ -305,6 +310,75 @@ T.test("6: a far mutant sound ends no other alert", function()
 	w = danger_world({ dist = 60, relation = 1 })
 	w.cb.npc_on_hear_callback(w.npc, 7, "WPN_shoot", 50 * 50, 1, {})
 	T.eq(w.eval(), false, "neutral shot")
+end)
+
+-- Useful Idiots (part of GAMMA) turns the rows into condlists
+local COND = { entity_attacked = "{=npc_companion} 4000, 30000", enemy_sound = "{=npc_companion} 4000, 55000", attacked = "{=npc_companion} 4000, 120000",
+	attack_sound = "{=npc_companion} 4000, 90000", bullet_ricochet = "{=npc_companion} 4000, 90000", entity_corpse = "{=npc_companion} 4000, 120000" }
+
+T.test("6: with condlist rows a far mutant sound ends no other alert either", function()
+	local w = danger_world({ type = ATTACKED, rows = COND })
+	T.eq(w.eval(), true)
+	w.type, w.dist, w.now, w.heard = ENEMY_SOUND, 60, 219000, 219000
+	T.eq(w.eval(), true, "attacked 119 s ago")
+	w.now, w.heard = 221000, 221000
+	T.eq(w.eval(), false, "that alert is over")
+	w = danger_world({ dist = 60, rows = COND })
+	w.cb.npc_on_hear_callback(w.npc, 7, "WPN_shoot", 50 * 50, 1, {})
+	w.now, w.heard = 189000, 189000
+	T.eq(w.eval(), true, "enemy shot heard 89 s ago")
+	w.now, w.heard = 191000, 191000
+	T.eq(w.eval(), false, "too long ago")
+end)
+
+T.test("6: a hit or ricochet hidden behind a growling mutant still alerts", function()
+	for _, idiots in ipairs({ false, true }) do
+		local w = danger_world({ dist = 60, rows = COND, idiots = idiots })
+		T.eq(w.eval(), false, "calm")
+		w.cb.npc_on_hit_callback(w.npc, 1, nil, object(7, "stalker"), 3)
+		w.now, w.heard = 108000, 108000
+		T.eq(w.eval(), true, "hit 8 s ago")
+		w.now, w.heard = 221000, 221000
+		T.eq(w.eval(), false, "hit 121 s ago")
+	end
+	local w = danger_world({ dist = 60, rows = COND })
+	w.cb.npc_on_hit_callback(w.npc, 1, nil, nil, 3)
+	w.cb.npc_on_hit_callback(w.npc, 1, nil, object(7, "stalker"), "from_death_callback")
+	w.now, w.heard = 108000, 108000
+	T.eq(w.eval(), false, "anomaly, own death")
+	w.cb.npc_on_hear_callback(w.npc, 7, "WPN_hit", 50 * 50, 1, {})
+	T.eq(w.eval(), true, "enemy ricochet")
+end)
+
+T.test("6: a danger the evaluators ignore holds nothing", function()
+	-- AlifeTactics keeps its verdict true while the first alert runs, whatever the engine reports meanwhile
+	local function after(relation, danger_type)
+		local w = danger_world({ type = ATTACKED, rows = { attacked = "50000", bullet_ricochet = "120000", entity_corpse = "120000", enemy_sound = "75000" } })
+		w.eval()
+		w.type, w.relation, w.now, w.heard = danger_type, relation, 110000, 110000
+		w.eval()
+		w.type, w.relation, w.dist, w.now, w.heard = ENEMY_SOUND, 2, 60, 160000, 160000
+		return w.eval()
+	end
+	T.eq(after(1, 0), false, "neutral ricochet")
+	T.eq(after(2, 0), true, "enemy ricochet")
+	T.eq(after(2, 4), false, "mutant corpse")
+end)
+
+T.test("6: hurt mutants follow the same limits", function()
+	T.eq(danger_world({ type = 2, dist = 29 }).eval(), true, "near")
+	T.eq(danger_world({ type = 2, dist = 31 }).eval(), false, "far")
+	T.eq(danger_world({ type = 2, dist = 1, cfg_dist = 0 }).eval(), false, "0 = never")
+	T.eq(danger_world({ type = 2, now = 121000 }).eval(), false, "21 s")
+	T.eq(danger_world({ type = 2, dist = 60, kind = "stalker" }).eval(), true, "hurt stalker")
+	local function cry(cfg_dist, s_type)   -- heard 10 m away while a far sound is the top danger
+		local w = danger_world({ dist = 60, cfg_dist = cfg_dist })
+		w.cb.npc_on_hear_callback(w.npc, 7, s_type, 100, 1, {})
+		return w.eval()
+	end
+	T.eq(cry(0, "MST_damage"), false, "0 = never, close cry")
+	T.eq(cry(30, "MST_damage"), true, "close cry")
+	T.eq(cry(0, "MST_attack"), true, "attacks still alert")
 end)
 
 T.test("6: script alarms are kept, with and without AlifeTactics", function()

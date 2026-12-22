@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.42_fix2
+
+- Fixed (5.42_fix1): with Useful Idiots (part of GAMMA) a mutant heard from 30 m or more ended an NPC's alert about a
+  gunshot, a corpse or an attack at once. Its config writes the alert times as conditions, which were read as 0.
+- Hits, enemy gunfire and ricochets now alert NPCs also when they come while a mutant keeps growling in the distance.
+  Known limit: a corpse found at such a moment can still be missed.
+- Cries of pain of hurt mutants follow both "mutant sound" MCM options. Before: up to 70-84 m, also with distance 0.
+- Shots of neutrals and corpses that don't concern an NPC no longer keep him open to far mutant sounds.
+- The start-up check notices when an older text file of Stealth Overhaul Reworked replaces ours.
+- Readme: distances and times corrected for GAMMA.
+
 ## 5.42_fix1
 
 - Now based on the original 5.42 (was 5.40) and named after it: <original version>_fix<number>. 5.42 brings among other
