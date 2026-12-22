@@ -1,18 +1,23 @@
-# Stealth Overhaul Reworked 5.42, fixed (folder: stealth-overhaul-reworked-fixes)
+# Stealth Overhaul Reworked 5.43, fixed (folder: stealth-overhaul-reworked-fixes)
 
-Goal: the complete third-party mod Stealth Overhaul Reworked 5.42 (MIT licence) with our fixes, shipped standalone.
+Goal: the complete third-party mod Stealth Overhaul Reworked 5.43 (MIT licence) with our fixes, shipped standalone.
 Findings and their state: workspace root `docs\reviews\2026-12-22-stealth-overhaul-open-findings.md`.
 
 ## Decisions
 
-- Versions are `<original version>_fix<n>`, zip `Stealth_Overhaul_Reworked_5.42_fix<n>_by_Expand` (Expand, 2026-12-22). `bump.ps1`
+- Versions are `<original version>_fix<n>`, zip `Stealth_Overhaul_Reworked_5.43_fix<n>_by_Expand` (Expand, 2026-12-22). `bump.ps1`
   takes only numeric versions: change `mod.json` and its `versionFiles` by hand, then run `release.ps1`.
-- Ships every game file of 5.42 (`D:\Gamma Files\Mods\Stealth_Overhaul_Reworked_v5.42`), text files as CRLF; the original
-  readme as `src\README_original_5.42.md`. Left out: the promo PNG under `textures\`.
-- Our edits: `stealth_ui`, `stealth_hud`, `stealth_noise`, `stealth_mcm`, `stealth_log`, `stealth_compat`, `xr_danger` and the three
-  `ui_st_stealth.xml`. See them by comparing `src\gamedata` with the original folder (ignore line endings).
+- Ships every game file of 5.43 (`F:\GAMMA\mods\Stealth_Overhaul_Reworked_v5.43`), text files as CRLF; the original
+  readme as `src\README_original_5.43.md`. Left out: the promo PNG under `textures\`.
+- Our edits: `visual_memory_manager`, `stealth_mcm`, `stealth_nvg`, `stealth_ui`, `stealth_log`, `stealth_compat`, the two vision
+  ltx files and the three `ui_st_stealth.xml`. See them by comparing `src\gamedata` with the original folder (ignore line endings).
 - For a new original version: three-way merge (old original, new original, `src`), not a copy over it.
-- 5.41-5.42 took over our 0.1.0-0.2.1 fixes; those files are the original's.
+- 5.41-5.42 took over our 0.1.0-0.2.1 fixes; those files are the original's. 5.43 took over 0.3.0-fix2 except `hud_ignore_busy` and `hud_notice_min` 30 (its own: 15).
+- Detection balance (5.43_fix1, Expand 2026-12-22). **Fixed** (ltx): thresholds unaware/alerted 95/30, zombied 115/40, alerted
+  `still_visible_time` 500 (the engine has no setter). **MCM**: `notice_time_free` / `_alert` / `_mutant` (1; divide the
+  step, player only, not memory or the unseen-hit mark), `movement` (1, player only), `night_light` (2.25; no effect with
+  `michiko_patch`), `armor_light` / `_medium` / `_heavy` (1.35 / 1.5 / 2.5), `nvg_sight` (1.3, was `nvg_val`).
+  Crouch 0.4 / 0.25 kept on Expand's word, so day walking at 30 m stays at 0.3 s instead of his 0.5 s target.
 - HUD "noticing" display (0.3.0, both **MCM**, display only): `hud_notice_min` (5-90 %, default 30) for white arc and
   status; `hud_ignore_busy` (default on) hides hostiles whose best enemy is someone else, unless they see or search.
 - HUD red = seen only; after the player without sight = amber; mutants use `get_enemy()` (0.3.0, **fixed**).
@@ -46,12 +51,12 @@ Findings and their state: workspace root `docs\reviews\2026-12-22-stealth-overha
 
 ## Open items
 
-- Not tested in game.
+- Not tested in game; the detection times of 5.43_fix1 are calculated only.
 - Report (Rostok, new game): white HUD from zombied stalkers fighting guards, several buildings away. Cause unknown: the
   meter fills only after the engine's sight ray passes. Get the "HUD status" log line with `hud_ignore_busy` off, threshold 5.
 - Open findings: workspace root `docs\reviews\2026-12-22-stealth-overhaul-open-findings.md` (5.42 numbering). Package review of 0.2.0 with
   findings A-D: `docs\reviews\2026-12-17-package-0.2.0.md`; of 5.42_fix1: `docs\reviews\2026-12-22-package-5.42_fix1.md`
   (its findings 1-6 are fixed in fix2).
-- The 5.42 archive holds no licence file; ours is the one of 5.40 (MIT). Check with the author before publishing.
+- The 5.42 and 5.43 packages hold no licence file; ours is the one of 5.40 (MIT). Check with the author before publishing.
 - Publishing: full copy of another author's mod (MIT), no GitHub repository yet (ask Expand). `src\` files are MIT (their
   licence file ships with them); `LICENSE` covers only Expand's own work.

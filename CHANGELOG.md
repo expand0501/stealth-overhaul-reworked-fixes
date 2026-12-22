@@ -1,5 +1,21 @@
 # Changelog
 
+## 5.43_fix1
+
+- Now based on the original 5.43, which contains most fixes of 5.42_fix1 and fix2. Kept from ours: "Detection shown from
+  (%)" at 30, "Ignore enemies busy fighting".
+- Detection thresholds of stalkers: unaware 25 -> 95, alerted 20 -> 30; zombied 30/25 -> 115/40. Alerted stalkers count
+  you as visible for 0.5 s after losing sight (was 1.5 s).
+- Calculated for an unaware stalker at 30 m, medium armour, 55 kg (not measured in game): day walking 0.3 s, day low
+  crouch 1.5 s, clear night low crouch 3 s, dark night low crouch 10 s. Before: 0.1, 0.3, 0.3 and 1 s.
+- New MCM options "Time to notice" for unaware stalkers, alerted stalkers and mutants (0.25-4, default 1) replace
+  Luminosity, Distance and Velocity, which all scaled the same number. They affect only how the player is noticed.
+- New MCM option "Movement" (0-3, default 1): scales only the effect of speed. The old Velocity also worked standing still.
+- New MCM option "Night brightness for NPCs" (1-4, default 2.25; was fixed at 3.5).
+- New MCM options for armour visibility: light 1.35, medium and science 1.5 (was 2), heavy 2.5 (was 4.5).
+- "Night visibility" of NPCs with night vision: default 1.3 (was 1). Saved under a new name, so old values don't apply.
+- The hint of "Memory" gives the real duration (15-20 s instead of 100 s).
+
 ## 5.42_fix2
 
 - Fixed (5.42_fix1): with Useful Idiots (part of GAMMA) a mutant heard from 30 m or more ended an NPC's alert about a

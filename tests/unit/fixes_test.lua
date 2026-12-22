@@ -8,6 +8,7 @@ local function object(id, kind, extra)
 	local o = { _kind = kind, pos = { distance_to_sqr = function() return 1 end } }
 	function o:id() return id end
 	function o:alive() return true end
+	function o:mental_state() return extra and extra.alerted and 1 or 0 end
 	function o:see() return false end
 	function o:object() return nil end
 	function o:get_luminocity() return 0.05 end
@@ -23,16 +24,19 @@ end
 
 -- Detection step the engine gets for one look of npc at the player
 local function step(npc, o)
-	local cfg = { adaptation = false, glare = false, community = false, npc_nvg = true, scent = true, nvg_val = 1,
+	local cfg = { adaptation = false, glare = false, community = false, npc_nvg = true, scent = true, nvg_sight = 1,
+		weight = 1, memory = 1, crouch = 0.4, low_crouch = 0.25, notice_time_free = 1, notice_time_alert = 1, notice_time_mutant = 1,
+		movement = 1, night_light = 2.25, armor_light = 1.35, armor_medium = 1.5, armor_heavy = 2.5,
 		michiko_patch = false, rank_perception = false, long_sight_scoped = false, view_range = 0, fog_vision = 0 }
 	for k, v in pairs(o.cfg or {}) do cfg[k] = v end
 	local actor = object(0, "stalker", { bleeding = o.bleeding or 0 })
 	local vmm = T.load_script("visual_memory_manager", {
-		AC_ID = 0, GAME_VERSION = "1.5.3", time_global = function() return 100000 end,
+		anim = { danger = 1, free = 0 }, AC_ID = 0, GAME_VERSION = "1.5.3", time_global = function() return 100000 end,
 		get_console_cmd = function() return "renderer_r4" end,
 		clamp = function(v, a, b) return math.max(a, math.min(b, v)) end,
 		IsStalker = function(x) return x._kind == "stalker" end, IsMonster = function(x) return x._kind == "monster" end,
-		IsMoveState = function() return false end,
+		IsMoveState = function() return false end, IsOutfit = function() return true end,
+		ini_sys = { r_string_ex = function() return o.kind end, line_exist = function() return false end },
 		level = { get_time_hours = function() return o.hour or 23 end, get_time_minutes = function() return 30 end,
 			rain_factor = function() return 0 end },
 		level_weathers = { bLevelUnderground = false }, weather = {},
@@ -43,8 +47,12 @@ local function step(npc, o)
 		stealth_log = LOG, RegisterScriptCallback = noop,
 	})
 	vmm.lights_lum = function() return 0.02 end
+	if o.kind then
+		actor.item_in_slot = function(_, slot) return slot == 7 and { section = function() return "outfit" end } or nil end
+		vmm.slot_in_out({})
+	end
 	vmm.update_mcm_cache()
-	return vmm.get_visible_value(npc, actor, 0.13, 0.01, 0.05, 1, 0, o.range or 100, o.dist or 20, 1)
+	return vmm.get_visible_value(npc, actor, 0.13, 0.01, 0.05, 1, o.speed or 0, o.range or 100, o.dist or 20, 1)
 end
 
 local plain, owner = object(5, "stalker"), object(6, "stalker", { nvg = true })
@@ -52,12 +60,46 @@ local plain, owner = object(5, "stalker"), object(6, "stalker", { nvg = true })
 T.test("1: NVG strength never makes an owner see worse than others", function()
 	local base = step(plain, {})
 	T.ok(base > 0, "no detection at all")
-	for _, v in ipairs({ 0, 0.05, 0.7, 1 }) do T.near(step(owner, { cfg = { nvg_val = v } }), base, 1e-9, "strength " .. v) end
+	for _, v in ipairs({ 0, 0.05, 0.7, 1 }) do T.near(step(owner, { cfg = { nvg_sight = v } }), base, 1e-9, "strength " .. v) end
 end)
 
 T.test("1: NVG strength above 1 still helps owners only", function()
-	T.near(step(owner, { cfg = { nvg_val = 2 } }), 2 * step(plain, {}), 1e-9)
-	T.near(step(plain, { cfg = { nvg_val = 2 } }), step(plain, {}), 1e-9)
+	T.near(step(owner, { cfg = { nvg_sight = 2 } }), 2 * step(plain, {}), 1e-9)
+	T.near(step(plain, { cfg = { nvg_sight = 2 } }), step(plain, {}), 1e-9)
+end)
+
+T.test("balance: each time-to-notice option slows only its own observers", function()
+	local alerted, dog = object(7, "stalker", { alerted = true }), object(8, "monster")
+	for npc, key in pairs({ [plain] = "notice_time_free", [alerted] = "notice_time_alert", [dog] = "notice_time_mutant" }) do
+		local base = step(npc, {})
+		T.ok(base > 0, key .. ": no detection at all")
+		for _, k in ipairs({ "notice_time_free", "notice_time_alert", "notice_time_mutant" }) do
+			T.near(step(npc, { cfg = { [k] = 2 } }), k == key and base / 2 or base, 1e-9, key .. " / " .. k)
+		end
+	end
+end)
+
+T.test("balance: movement counts only while the player moves", function()
+	T.near(step(plain, { cfg = { movement = 3 } }), step(plain, {}), 1e-9, "standing")
+	T.near(step(plain, { speed = 2, cfg = { movement = 0 } }), step(plain, {}), 1e-9, "off")
+	T.near(step(plain, { speed = 2 }), 3 * step(plain, {}), 1e-9, "default")
+end)
+
+T.test("balance: night brightness changes nights only", function()
+	T.near(step(plain, { cfg = { night_light = 4.5 } }), 2 ^ 1.6 * step(plain, {}), 1e-9, "night")
+	T.near(step(plain, { hour = 12, cfg = { night_light = 4 } }), step(plain, { hour = 12 }), 1e-9, "day")
+end)
+
+T.test("balance: armour options apply to the worn kind at once", function()
+	local near = { dist = 10, range = 100 }
+	local function worn(kind, cfg) return step(plain, { dist = 10, range = 100, kind = kind, cfg = cfg }) end
+	local bare = step(plain, near)
+	-- 0.9 = the fade with distance at 10 m, no carried weight
+	T.near(worn("o_light"), 1.35 * 0.9 * bare, 1e-9, "light")
+	T.near(worn("o_medium"), 1.5 * 0.9 * bare, 1e-9, "medium")
+	T.near(worn("o_sci"), 1.5 * 0.9 * bare, 1e-9, "science")
+	T.near(worn("o_heavy"), 2.5 * 0.9 * bare, 1e-9, "heavy")
+	T.near(worn("o_heavy", { armor_heavy = 4 }), 4 * 0.9 * bare, 1e-9, "heavy, MCM 4")
 end)
 
 T.test("8: blood scent depends on the distance to the player", function()
