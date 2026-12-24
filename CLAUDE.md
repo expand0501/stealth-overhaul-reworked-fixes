@@ -65,6 +65,5 @@ Findings and their state: workspace root `docs\reviews\2026-12-22-stealth-overha
 - Open findings: workspace root `docs\reviews\2026-12-22-stealth-overhaul-open-findings.md` (5.42 numbering). Package review of 0.2.0 with
   findings A-D: `docs\reviews\2026-12-17-package-0.2.0.md`; of 5.42_fix1: `docs\reviews\2026-12-22-package-5.42_fix1.md`
   (its findings 1-6 are fixed in fix2).
-- The 5.42 and 5.43 packages hold no licence file; ours is the one of 5.40 (MIT). Check with the author before publishing.
-- Publishing: full copy of another author's mod (MIT), no GitHub repository yet (ask Expand). `src\` files are MIT (their
-  licence file ships with them); `LICENSE` covers only Expand's own work.
+- Public repository `expand0501/stealth-overhaul-reworked-fixes` since 5.43_fix2 (Expand's go, 2026-12-24). The 5.42 and 5.43 packages hold
+  no licence file; ours is the one of 5.40 (MIT). `src\` files stay MIT (their licence file ships with them); `LICENSE` covers only Expand's own work.
