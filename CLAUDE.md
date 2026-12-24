@@ -5,6 +5,8 @@ Findings and their state: workspace root `docs\reviews\2026-12-22-stealth-overha
 
 ## Decisions
 
+- Public name: "Stealth Overhaul Reworked by Expand", never "fix": it is a standalone mod (Expand, 2026-12-24). The folder, the repository
+  and the MO2 live link `Stealth Overhaul Reworked fix (Claude live)` keep their old names.
 - 5.44 (Expand, 2026-12-24) is 5.43_fix2 renumbered, still based on the original 5.43; next number: ask Expand. Before it:
   versions were `<original version>_fix<n>`, zip `Stealth_Overhaul_Reworked_5.43_fix<n>_by_Expand` (Expand, 2026-12-22). `bump.ps1`
   takes only numeric versions: change `mod.json` and its `versionFiles` by hand, then run `release.ps1`.

@@ -1,4 +1,4 @@
-# Stealth Overhaul Reworked, fixed by Expand
+# Stealth Overhaul Reworked by Expand
 
 The complete mod "Stealth Overhaul Reworked" 5.43 with fixes. Standalone: it replaces the original, do not use both.
 
