@@ -16,8 +16,16 @@ Findings and their state: workspace root `docs\reviews\2026-12-22-stealth-overha
 - Detection balance (5.43_fix1, Expand 2026-12-22). **Fixed** (ltx): thresholds unaware/alerted 95/30, zombied 115/40, alerted
   `still_visible_time` 500 (the engine has no setter). **MCM**: `notice_time_free` / `_alert` / `_mutant` (1; divide the
   step, player only, not memory or the unseen-hit mark), `movement` (1, player only), `night_light` (2.25; no effect with
-  `michiko_patch`), `armor_light` / `_medium` / `_heavy` (1.35 / 1.5 / 2.5), `nvg_sight` (1.3, was `nvg_val`).
+  `michiko_patch`), `nvg_sight` (1.3, was `nvg_val`).
   Crouch 0.4 / 0.25 kept on Expand's word, so day walking at 30 m stays at 0.3 s instead of his 0.5 s target.
+- Balance preset (5.43_fix2, Expand 2026-12-24; numbers in `docs\notes.md`): `balance` + `custom_balance`, 17 hidden sliders, 6 of
+  them equal in every preset. One table, `presets` in `stealth_mcm.script`; `get_config` returns its value while `custom_balance` is off.
+  Old saved values below a slider's minimum (0 = off before) count as Normal (`slider_min`).
+- **Fixed** in script since fix2: armour 1.35 / 1.5 / 2.5, squad alarm 200 m, mutant alarm 150 m. **MCM** switches `fog`, `squad_alarm`,
+  `monster_alarm` (new ids, old values not copied); `npc_nvg` also stops the eye dots and the headlamp rule.
+- Night (fix2): the curve is capped at the same light by day, before the NVG factor; `michiko_patch` is capped too and keeps ignoring NVG strength.
+- HUD meter (fix2) adds up like the engine's and is 0 after 500 ms without an evaluation (`VIEW_LOST_MS`), no fading.
+- Camouflage (fix2): lower = better hidden; night / 1.3, rain removes up to half. Ghillie: slot 7, the suit's own `npc_blindness_koeff`, natural ground only.
 - HUD "noticing" display (0.3.0, both **MCM**, display only): `hud_notice_min` (5-90 %, default 30) for white arc and
   status; `hud_ignore_busy` (default on) hides hostiles whose best enemy is someone else, unless they see or search.
 - HUD red = seen only; after the player without sight = amber; mutants use `get_enemy()` (0.3.0, **fixed**).
@@ -29,7 +37,7 @@ Findings and their state: workspace root `docs\reviews\2026-12-22-stealth-overha
   in handlers of our own (`remember_hit`, `remember_gunfire`); a corpse is not (known limit).
 - Danger config rows can be condlists: read them with `row_number` in `xr_danger.script`, never with `tonumber` (fix2).
 - Monster alarm (0.3.0): hostile mutants only, stalkers within 30 m or seeing it (**fixed**);
-  the MCM radius stays the outer limit. The 10 s cooldown per mutant is the original's.
+  150 m is the outer limit. The 10 s cooldown per mutant is the original's.
 
 ## Dependencies and conflicts
 
@@ -47,11 +55,11 @@ Findings and their state: workspace root `docs\reviews\2026-12-22-stealth-overha
 
 ## Tests
 
-- `tests\unit\fixes_test.lua` (`tools\lua-test.ps1`).
+- `tests.md`: offline tests and the in-game suite `stl`.
 
 ## Open items
 
-- Not tested in game; the detection times of 5.43_fix1 are calculated only.
+- Detection of 5.43_fix1 measured in game 2026-12-24 (`docs\history.md`); the rest of the mod and all of 5.43_fix2 are not tested in game (presets and the night cap are calculated).
 - Report (Rostok, new game): white HUD from zombied stalkers fighting guards, several buildings away. Cause unknown: the
   meter fills only after the engine's sight ray passes. Get the "HUD status" log line with `hud_ignore_busy` off, threshold 5.
 - Open findings: workspace root `docs\reviews\2026-12-22-stealth-overhaul-open-findings.md` (5.42 numbering). Package review of 0.2.0 with

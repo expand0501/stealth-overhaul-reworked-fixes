@@ -26,8 +26,8 @@ end
 local function step(npc, o)
 	local cfg = { adaptation = false, glare = false, community = false, npc_nvg = true, scent = true, nvg_sight = 1,
 		weight = 1, memory = 1, crouch = 0.4, low_crouch = 0.25, notice_time_free = 1, notice_time_alert = 1, notice_time_mutant = 1,
-		movement = 1, night_light = 2.25, armor_light = 1.35, armor_medium = 1.5, armor_heavy = 2.5,
-		michiko_patch = false, rank_perception = false, long_sight_scoped = false, view_range = 0, fog_vision = 0 }
+		movement = 1, night_light = 2.25,
+		michiko_patch = false, rank_perception = false, long_sight_scoped = false, view_range = 80, fog = false }
 	for k, v in pairs(o.cfg or {}) do cfg[k] = v end
 	local actor = object(0, "stalker", { bleeding = o.bleeding or 0 })
 	local vmm = T.load_script("visual_memory_manager", {
@@ -57,10 +57,11 @@ end
 
 local plain, owner = object(5, "stalker"), object(6, "stalker", { nvg = true })
 
-T.test("1: NVG strength never makes an owner see worse than others", function()
+T.test("1: NVG strength 1 or the switch off: owners see like others", function()
 	local base = step(plain, {})
 	T.ok(base > 0, "no detection at all")
-	for _, v in ipairs({ 0, 0.05, 0.7, 1 }) do T.near(step(owner, { cfg = { nvg_sight = v } }), base, 1e-9, "strength " .. v) end
+	T.near(step(owner, {}), base, 1e-9, "strength 1")
+	T.near(step(owner, { cfg = { nvg_sight = 2, npc_nvg = false } }), base, 1e-9, "switch off")
 end)
 
 T.test("1: NVG strength above 1 still helps owners only", function()
@@ -86,11 +87,13 @@ T.test("balance: movement counts only while the player moves", function()
 end)
 
 T.test("balance: night brightness changes nights only", function()
-	T.near(step(plain, { cfg = { night_light = 4.5 } }), 2 ^ 1.6 * step(plain, {}), 1e-9, "night")
+	T.near(step(plain, { cfg = { night_light = 2 } }), 2 ^ 1.6 * step(plain, { cfg = { night_light = 1 } }), 1e-9, "night")
+	T.near(step(plain, { cfg = { night_light = 4 } }), step(plain, { hour = 12 }), 1e-9, "night, never above the day")
+	T.near(step(plain, { cfg = { michiko_patch = true } }), step(plain, { hour = 12 }), 1e-9, "Michiko, never above the day")
 	T.near(step(plain, { hour = 12, cfg = { night_light = 4 } }), step(plain, { hour = 12 }), 1e-9, "day")
 end)
 
-T.test("balance: armour options apply to the worn kind at once", function()
+T.test("balance: armour multiplier of the worn kind", function()
 	local near = { dist = 10, range = 100 }
 	local function worn(kind, cfg) return step(plain, { dist = 10, range = 100, kind = kind, cfg = cfg }) end
 	local bare = step(plain, near)
@@ -99,7 +102,6 @@ T.test("balance: armour options apply to the worn kind at once", function()
 	T.near(worn("o_medium"), 1.5 * 0.9 * bare, 1e-9, "medium")
 	T.near(worn("o_sci"), 1.5 * 0.9 * bare, 1e-9, "science")
 	T.near(worn("o_heavy"), 2.5 * 0.9 * bare, 1e-9, "heavy")
-	T.near(worn("o_heavy", { armor_heavy = 4 }), 4 * 0.9 * bare, 1e-9, "heavy, MCM 4")
 end)
 
 T.test("8: blood scent depends on the distance to the player", function()
@@ -110,9 +112,9 @@ T.test("8: blood scent depends on the distance to the player", function()
 	T.near(step(dog, { range = 150, dist = 45, bleeding = 0.5 }), step(dog, { range = 150, dist = 45 }), 1e-9, "45 m, limit 40 m")
 end)
 
-T.test("1: strength 0 at load keeps the saved NVG owners", function()
+T.test("1: NPC night vision off at load keeps the saved NVG owners", function()
 	local nvg = T.load_script("stealth_nvg", { GAME_VERSION = "1.5.3", CreateTimeEvent = noop, sr_light = false,
-		empty_table = function(t) for k in pairs(t) do t[k] = nil end end, stealth_mcm = { get_config = function() return 0 end } })
+		empty_table = function(t) for k in pairs(t) do t[k] = nil end end, stealth_mcm = { get_config = function() return false end } })
 	nvg.load_state({ stealth_nvg_ps = { [6] = true } })
 	nvg.actor_on_first_update()
 	T.eq(nvg.stealth_nvg_ps[6], true)
@@ -135,6 +137,41 @@ T.test("9: the dead option is gone from the menu and the defaults", function()
 	for _, o in ipairs(mcm.on_mcm_load().gr) do seen[o.id] = true end
 	T.ok(seen.noise_handoff and seen.scent, "neighbours missing")
 	T.ok(not seen.noise_hostile_only, "option still in the menu")
+end)
+
+-- the MCM script with saved values
+local function settings(saved)
+	return T.load_script("stealth_mcm", { DIK_keys = {}, RegisterScriptCallback = noop, ui_mcm = {
+		get = function(path) return saved[path:match("^stealth/(.+)")] end, set = function(path, v) saved[path:match("^stealth/(.+)")] = v end } })
+end
+
+T.test("MCM: values saved by 5.43_fix1 break nothing", function()
+	local old = { nvg_sight = 0, view_range = 0, fog_vision = 0, squad_alert_range = 0, squad_alert_dur = 0, monster_alarm_radius = 0,
+		monster_alarm_dur = 0, memory = 3 }
+	local mcm = settings(old)
+	for k, v in pairs(mcm.presets.normal) do T.eq(mcm.get_config(k), v, k) end
+	T.ok(mcm.get_config("fog") and mcm.get_config("squad_alarm") and mcm.get_config("monster_alarm"), "a new switch starts off")
+	old.custom_balance = true
+	for _, k in ipairs({ "nvg_sight", "view_range", "squad_alert_dur", "monster_alarm_dur" }) do T.eq(mcm.get_config(k), mcm.presets.normal[k], "sliders on, " .. k) end
+	T.eq(mcm.get_config("memory"), 3, "a valid slider counts")
+	mcm.on_game_start()
+	T.ok(old.view_range == 80 and old.nvg_sight == 1.3 and old.memory == 3, "saved values: only those out of range are replaced")
+	old.custom_balance, old.balance = false, "nonsense"
+	T.eq(mcm.get_config("memory"), 1, "unknown preset")
+end)
+
+T.test("B: NPC night vision off: headlamps follow the original rule", function()
+	local on, original = true, 0
+	local env = { sr_light = { check_light = function() original = original + 1 end }, time_global = function() return 1000 end,
+		level = { get_time_hours = function() return 23 end, get_time_minutes = function() return 0 end }, db = { storage = { [6] = {} } },
+		stealth_mcm = { get_config = function(k) if k == "npc_nvg" then return on end return 1.3 end } }
+	local nvg = T.load_script("stealth_nvg", env)
+	nvg.load_state({ stealth_nvg_ps = { [6] = true } })
+	env.sr_light.check_light(object(6, "stalker"))
+	T.eq(original, 0, "on")
+	on = false
+	env.sr_light.check_light(object(6, "stalker"))
+	T.eq(original, 1, "off")
 end)
 
 T.test("10: noise stamps carry the place, not the player", function()
@@ -176,7 +213,7 @@ end)
 -- HUD model for one hostile; o: meter (threshold 100), enemy id, seen, cfg overrides
 local function hud(o)
 	local kind = o.monster and "monster" or "stalker"
-	local cfg = { hud_notice_min = 30, hud_ignore_busy = true, monster_alarm_radius = 0, monster_alarm_dur = 0 }
+	local cfg = { hud_notice_min = 30, hud_ignore_busy = true, monster_alarm = false, monster_alarm_dur = 4000 }
 	for k, v in pairs(o.cfg or {}) do cfg[k] = v end
 	local actor = object(0, "stalker")
 	local npc = object(5, kind, { get_enemy = function() return o.hunts and object(o.hunts, "stalker") or nil end, see = function() return o.seen == true end, visibility_threshold = function() return 100 end,
@@ -187,7 +224,7 @@ local function hud(o)
 		db = { actor = actor, storage = { [5] = { danger_flag = o.alert } } }, level = { object_by_id = function() return npc end },
 		stealth_util = { alive = function() return true end, is_hostile_to_actor = function() return true end },
 		stealth_noise = { online_npcs = { [5] = true }, is_suspect = function() return false end, remove_from_registry = noop },
-		visual_memory_manager = { vis_acc = { [5] = o.meter }, vis_last = {}, vis_decay = {}, alarm_boost = {} },
+		visual_memory_manager = { vis_acc = { [5] = o.meter }, vis_last = {}, VIEW_LOST_MS = 500, alarm_boost = {} },
 		stealth_mcm = { get_config = function(k) return cfg[k] end }, stealth_log = LOG, RegisterScriptCallback = noop,
 	})
 	ui.on_game_start()

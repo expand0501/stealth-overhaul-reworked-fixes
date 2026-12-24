@@ -1,5 +1,23 @@
 # Changelog
 
+## 5.43_fix2
+
+- New in MCM: one balance preset (Easy, Normal, Hard) and the checkbox "Custom balance", which shows the sliders. Normal keeps
+  the values of 5.43_fix1. Sliders you changed earlier stop counting until "Custom balance" is on.
+- Nights: the same light is never brighter for NPCs and mutants after 21:00 than by day. Until now they noticed you faster on
+  a bright night than by day in the same light. Applies to the Michiko weather patch too.
+- HUD: the detection meter no longer fades while an NPC is still about to notice you, and empties when the line of sight breaks,
+  as the detection itself does.
+- Camouflage suits: stronger at night, weaker in rain (it was reversed). The ghillie suit is recognised (the mod looked in the
+  wrong slot), uses its own camouflage value and works on natural ground only.
+- "NPC night vision" off now also removes the dots at the eyes and lets the owners use their headlamps.
+- Fog, squad alarm and mutant alarm are switches now, on by default. If you had one of them at 0, switch it off again. Fixed
+  values: armour visibility 1.35 / 1.5 / 2.5, squad alarm within 200 m, mutant alarm within 150 m.
+- "Weight" is now called "Armour and weight", which it always scaled. Clearer hints for several options.
+- Measured in game with 5.43_fix1 (unaware stalker, 30 m, medium armour, 12 kg, low crouch): noon 1.3-1.5 s, dusk 3.4-6.2 s,
+  clear midnight 1.3-1.7 s, cloudy midnight 3.6-4.2 s; upright at noon at most 0.25 s. The presets and the darker nights
+  (clear midnight about 2 times, cloudy about 1.4 times as long) are calculated; this version has not been run in game.
+
 ## 5.43_fix1
 
 - Now based on the original 5.43, which contains most fixes of 5.42_fix1 and fix2. Kept from ours: "Detection shown from
