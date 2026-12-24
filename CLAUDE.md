@@ -5,7 +5,8 @@ Findings and their state: workspace root `docs\reviews\2026-12-22-stealth-overha
 
 ## Decisions
 
-- Versions are `<original version>_fix<n>`, zip `Stealth_Overhaul_Reworked_5.43_fix<n>_by_Expand` (Expand, 2026-12-22). `bump.ps1`
+- 5.44 (Expand, 2026-12-24) is 5.43_fix2 renumbered, still based on the original 5.43; next number: ask Expand. Before it:
+  versions were `<original version>_fix<n>`, zip `Stealth_Overhaul_Reworked_5.43_fix<n>_by_Expand` (Expand, 2026-12-22). `bump.ps1`
   takes only numeric versions: change `mod.json` and its `versionFiles` by hand, then run `release.ps1`.
 - Ships every game file of 5.43 (`F:\GAMMA\mods\Stealth_Overhaul_Reworked_v5.43`), text files as CRLF; the original
   readme as `src\README_original_5.43.md`. Left out: the promo PNG under `textures\`.
@@ -59,7 +60,7 @@ Findings and their state: workspace root `docs\reviews\2026-12-22-stealth-overha
 
 ## Open items
 
-- Detection of 5.43_fix1 measured in game 2026-12-24 (`docs\history.md`); the rest of the mod and all of 5.43_fix2 are not tested in game (presets and the night cap are calculated).
+- Detection of 5.43_fix1 measured in game 2026-12-24 (`docs\history.md`); the rest of the mod and all of 5.43_fix2 / 5.44 are not tested in game (presets and the night cap are calculated).
 - Report (Rostok, new game): white HUD from zombied stalkers fighting guards, several buildings away. Cause unknown: the
   meter fills only after the engine's sight ray passes. Get the "HUD status" log line with `hud_ignore_busy` off, threshold 5.
 - Open findings: workspace root `docs\reviews\2026-12-22-stealth-overhaul-open-findings.md` (5.42 numbering). Package review of 0.2.0 with

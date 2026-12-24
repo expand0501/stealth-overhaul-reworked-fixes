@@ -1,11 +1,11 @@
-Stealth Overhaul Reworked 5.43_fix2 by Expand
+Stealth Overhaul Reworked 5.44 by Expand
 
 The complete mod "Stealth Overhaul Reworked" 5.43 with fixes. Standalone: it replaces the original, do not use both.
 
 Changes compared with the original 5.43:
 - Stalkers no longer notice you almost instantly. Measured in game with 5.43_fix1 (unaware stalker, 30 m, medium armour,
   light load, player in low crouch): 1.3-1.5 s at noon, 3.4-6.2 s at dusk, 1.3-1.7 s on a clear and 3.6-4.2 s on a cloudy
-  midnight. Since 5.43_fix2 nights are darker for them: about twice as long at a clear midnight, about 1.4 times as long
+  midnight. Since 5.44 nights are darker for them: about twice as long at a clear midnight, about 1.4 times as long
   at a cloudy one (calculated).
 - Alerted stalkers are still much faster than unaware ones, but lose sight of you 0.5 s after you break line of sight
   (before: 1.5 s).

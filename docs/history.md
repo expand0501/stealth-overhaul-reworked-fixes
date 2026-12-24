@@ -1,5 +1,9 @@
 # History
 
+## 2026-12-24: 5.44
+
+5.43_fix2 published again as 5.44 on Expand's word; only the version strings differ.
+
 ## 2026-12-24: 5.43_fix2 built
 
 Offline tests 35 of 35, MCM page test 180 of 180, one diff review (one finding, fixed: MCM showed a slider's minimum for an

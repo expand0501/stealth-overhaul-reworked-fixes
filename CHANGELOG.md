@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.44
+
+- Same mod as 5.43_fix2 under a new version number; still based on the original 5.43.
+
 ## 5.43_fix2
 
 - New in MCM: one balance preset (Easy, Normal, Hard) and the checkbox "Custom balance", which shows the sliders. Normal keeps
